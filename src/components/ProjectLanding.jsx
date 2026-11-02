@@ -33,6 +33,7 @@ import { useRovingFocus } from '../ui/hooks'
 import { REVEAL } from '../ui/motion.js'
 import LandingBackdrop from './landing/LandingBackdrop'
 import NewProjectSheet from './landing/NewProjectSheet'
+import { openPromise, PROMISE_URL } from '../lib/promise.js'
 import './ProjectLanding.css'
 
 const DRAG_HEIGHT = 52
@@ -337,6 +338,14 @@ export default function ProjectLanding({ projectSessions, onOpenProject, onCreat
         <span className="landing-signature">
           <Wordmark height={20} />
           {version ? <span className="ib-meta">v{version}</span> : null}
+          <a
+            className="landing-credit ib-meta"
+            href={PROMISE_URL}
+            data-help="app.promise"
+            onClick={(event) => { event.preventDefault(); openPromise() }}
+          >
+            Free and open source
+          </a>
         </span>
         <a
           className="landing-credit ib-meta"

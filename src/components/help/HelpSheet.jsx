@@ -8,6 +8,7 @@ import { Button, EmptyState, Input } from '../../ui'
 import NavSheet from '../../ui/NavSheet.jsx'
 import { HELP_TOPICS, helpTopic, OPEN_HELP_EVENT } from '../../lib/help'
 import { useCommands } from '../../lib/commands'
+import { openPromise } from '../../lib/promise.js'
 import './HelpSheet.css'
 
 const matches = (topic, words) => words.every((word) => (
@@ -37,6 +38,13 @@ export default function HelpSheet() {
     icon: 'help',
     keywords: ['how do i', 'explain', 'what is', 'guide', 'manual'],
     run: () => { setFilter(''); setOpen(true) },
+  }, {
+    id: 'app.promise',
+    section: 'App',
+    title: 'Read the Inkblot promise',
+    icon: 'help',
+    keywords: ['free', 'open source', 'license', 'licence', 'price', 'cost', 'github', 'source code'],
+    run: openPromise,
   }], [])
 
   const shown = useMemo(() => {
