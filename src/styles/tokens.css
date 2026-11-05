@@ -133,8 +133,12 @@
   --blur-note: blur(4px);
   /* The landing page's footage, frosted (landing/LandingBackdrop). A filter on the
      video itself, not a backdrop-filter: nothing is behind it but the window. The clip
-     is blurred once more when it is encoded, so this only has to hide its grain. */
-  --landing-blur: blur(14px) saturate(120%);
+     is blurred lightly when it is encoded; this finishes the frost. */
+  --landing-blur: blur(8px) saturate(135%);
+  /* Film grain over the frosted footage, so the soft gradients read as a photograph
+     rather than a smear. One tile of static noise: it never moves, so it costs nothing. */
+  --landing-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 1.6 0 0 0 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --landing-grain-opacity: 0.35;
 
   /* Layers */
   --z-chrome: 20;
@@ -301,10 +305,12 @@
   --shadow-lift:
     0 1px 2px rgba(0, 0, 0, 0.32),
     0 2px 6px rgba(0, 0, 0, 0.18);
-  /* The paper laid over the landing page's footage: as much as --text-primary and
-     --text-secondary need to stay AA over its darkest and brightest leaves
+  /* The paper laid over the landing page's footage: a thin veil, so the clip keeps its
+     colour. Text never sits on it alone but on a --landing-tag, enough paper on its own
+     for --text-primary and --text-secondary to stay AA over pure black or white
      (tests/unit/landing.mjs). */
-  --landing-scrim: color-mix(in srgb, var(--paper-0) 72%, transparent);
+  --landing-scrim: color-mix(in srgb, var(--paper-0) 35%, transparent);
+  --landing-tag: color-mix(in srgb, var(--paper-0) 78%, transparent);
   /* A sidebar tab strip's channel (FileTree.css), lit from above: the floor is the paper
      mixed toward --inlay-shade by --inlay-depth, the top wall is in shade, the bottom
      lip catches the light. The pieces sit flush on the floor. */
@@ -416,7 +422,8 @@
   --shadow-lift:
     0 1px 2px rgba(40, 32, 20, 0.12),
     0 2px 6px rgba(40, 32, 20, 0.06);
-  --landing-scrim: color-mix(in srgb, var(--paper-0) 66%, transparent);
+  --landing-scrim: color-mix(in srgb, var(--paper-0) 28%, transparent);
+  --landing-tag: color-mix(in srgb, var(--paper-0) 78%, transparent);
   --inlay-shade: rgb(40, 32, 20);
   --inlay-depth: 9%;
   --inlay-wall: inset 0 1px 1.5px rgba(40, 32, 20, 0.24);
@@ -517,7 +524,8 @@
     0 12px 28px rgba(0, 0, 0, 0.6);
   --shadow-card: 0 0 0 1px rgba(201, 162, 115, 0.14);
   --shadow-lift: 0 0 0 1px rgba(201, 162, 115, 0.16);
-  --landing-scrim: color-mix(in srgb, var(--paper-0) 86%, transparent);
+  --landing-scrim: color-mix(in srgb, var(--paper-0) 50%, transparent);
+  --landing-tag: color-mix(in srgb, var(--paper-0) 88%, transparent);
   --inlay-depth: 50%;
   --inlay-lip: inset 0 -0.5px 0 rgba(201, 162, 115, 0.14);
   --shadow-dialog:

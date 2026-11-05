@@ -35,6 +35,15 @@
   background: var(--landing-scrim);
 }
 
+/* Above the scrim, so the paper carries the grain too, as the photograph's would. */
+.landing-backdrop-grain {
+  position: absolute;
+  inset: 0;
+  background: var(--landing-grain);
+  opacity: var(--landing-grain-opacity);
+  mix-blend-mode: overlay;
+}
+
 /* Reduce transparency: no footage at all, only the window's tray. */
 @media (prefers-reduced-transparency: reduce) {
   .landing-backdrop-footage {
@@ -45,7 +54,8 @@
     background: var(--tray-bottom);
   }
 
-  .landing-backdrop-scrim {
+  .landing-backdrop-scrim,
+  .landing-backdrop-grain {
     display: none;
   }
 }

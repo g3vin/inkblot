@@ -72,7 +72,7 @@
   text-align: center;
 }
 
-/* ---------- The signature and the footage's credit ---------- */
+/* ---------- The signature and the footage picker ---------- */
 
 .landing-footer {
   position: absolute;
@@ -88,31 +88,57 @@
   pointer-events: none;
 }
 
+/* Text over the footage sits on its own scrap of paper (--landing-tag), so the veil
+   over the clip can stay thin. */
+.landing-page .ib-paper-pile-label,
+.landing-signature,
+.landing-footage-picker {
+  border-radius: var(--radius-md);
+  background: var(--landing-tag);
+}
+
+/* The width of the sheet above it, so every tag is the same size and centred under its
+   sheet. The ⋯ is pinned in the tag's corner rather than given a column, so the counts
+   get the whole width; only the title line keeps clear of it. */
+.landing-page .ib-paper-pile-label {
+  position: relative;
+  width: var(--paper-sheet-w);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.landing-page .ib-paper-pile-label::before {
+  display: none;
+}
+
+.landing-page .ib-paper-pile-title {
+  padding-inline: var(--size-capsule);
+}
+
+.landing-page .ib-paper-pile-more {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
 .landing-signature {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   color: var(--text-primary);
 }
 
-.landing-signature .ib-meta,
-.landing-credit {
-  color: var(--text-secondary);
-}
-
-.landing-credit {
+.landing-footage-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
   pointer-events: auto;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
 }
 
-.landing-credit:hover {
-  text-decoration: underline;
-}
-
-.landing-credit:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+.landing-signature .ib-meta,
+.landing-footage-picker .ib-meta {
+  color: var(--text-secondary);
 }
 
 /* ---------- Renaming in place ---------- */

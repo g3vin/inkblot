@@ -112,7 +112,7 @@ ok('and forgets a deleted one', recents.recentDocs('Book').length === 0)
 
 const pose = sheetPose('Novel/Chapter', 1, 3)
 ok('a sheet lies the same way every time', JSON.stringify(pose) === JSON.stringify(sheetPose('Novel/Chapter', 1, 3)))
-ok('the top sheet is nearly square', Math.abs(sheetPose('Novel/Chapter', 0, 3).rest.rotate) <= 1.2)
+ok('the top sheet lies square', sheetPose('Novel/Chapter', 0, 3).rest.rotate === 0)
 ok('fanned, the sheets beneath open to either side', sheetPose('a', 1, 3).fan.x < 0 && sheetPose('a', 2, 3).fan.x > 0)
 
 /* ---------------- the flight ---------------- */
@@ -151,10 +151,10 @@ ok('--ease-out is solved: it starts at 0, ends at 1, and is ahead of time halfwa
 
 /* ---------------- the frost is AA ---------------- */
 
-// The darkest and brightest of the frosted footage (public/media/landing/leaves-frost.mp4),
-// sampled with ffmpeg at 2 fps: the 0.5th and 99.5th percentiles of luminance.
-const FOOTAGE_DARK = '#3a5211'
-const FOOTAGE_BRIGHT = '#ecf7d8'
+// Text sits on a paper tag over the footage; the tag alone, ignoring the veil under it,
+// must hold AA over any clip, so it is measured over pure black and pure white.
+const FOOTAGE_DARK = '#000000'
+const FOOTAGE_BRIGHT = '#ffffff'
 const tokens = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8')
 const block = (selector) => tokens.slice(tokens.indexOf(selector), tokens.indexOf('\n}', tokens.indexOf(selector)))
 const value = (css, name) => new RegExp(`${name}:\\s*([^;]+);`).exec(css)?.[1].trim()
@@ -176,12 +176,12 @@ const themes = {
   midnight: block(":root[data-theme='midnight']"),
 }
 for (const [theme, css] of Object.entries(themes)) {
-  const share = Number(/var\(--paper-0\)\s+(\d+)%/.exec(value(css, '--landing-scrim') || '')?.[1]) / 100
+  const share = Number(/var\(--paper-0\)\s+(\d+)%/.exec(value(css, '--landing-tag') || '')?.[1]) / 100
   const paper = rgb(value(css, '--paper-0'))
   const text = ['--ink-0', '--ink-1'].map((name) => rgb(value(css, name)))
   const over = [FOOTAGE_DARK, FOOTAGE_BRIGHT].map((hex) => rgb(hex).map((c, i) => paper[i] * share + c * (1 - share)))
   const worst = Math.min(...text.flatMap((ink) => over.map((ground) => contrast(ink, ground))))
-  ok(`${theme}: the landing's text is AA over the frosted footage (${worst.toFixed(2)}:1)`, share > 0 && worst >= 4.5)
+  ok(`${theme}: the landing's text is AA on its paper tags (${worst.toFixed(2)}:1)`, share > 0 && worst >= 4.5)
 }
 
 /* ---------------- the page mounted ---------------- */

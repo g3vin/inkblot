@@ -28,10 +28,11 @@ import { deleteProjectEverywhere, projectNameProblem, renameProjectEverywhere } 
 import { recentDocs } from '../lib/recentDocs'
 import { getDocDisplayName, getDocKind } from '../lib/docKind'
 import { useCommands } from '../lib/commands'
-import { Button, Dialog, Input, PaperPile, Skeleton, Wordmark, staggerStyle, useReveal } from '../ui'
+import { Button, Dialog, IconButton, Input, PaperPile, Skeleton, Wordmark, staggerStyle, useReveal } from '../ui'
 import { useRovingFocus } from '../ui/hooks'
 import { REVEAL } from '../ui/motion.js'
 import LandingBackdrop from './landing/LandingBackdrop'
+import { LANDING_FOOTAGE } from './landing/landingFootage'
 import NewProjectSheet from './landing/NewProjectSheet'
 import './ProjectLanding.css'
 
@@ -40,7 +41,6 @@ const PILE_SHEETS = 5
 /** Most placeholder piles drawn while the projects are read. */
 const MAX_PLACEHOLDERS = 8
 const DRAG_BLOCKERS = 'button, input, select, textarea, a, label, [role="button"], .ib-paper-pile'
-const FOOTAGE_CREDIT = 'https://commons.wikimedia.org/wiki/File:Leaves_in_summer.webm'
 
 const plural = (count, one, many) => `${count.toLocaleString()} ${count === 1 ? one : many}`
 
@@ -73,6 +73,7 @@ export default function ProjectLanding({ projectSessions, onOpenProject, onCreat
   const [listed, setListed] = useState(false)
   const [version, setVersion] = useState('')
   const [creating, setCreating] = useState(false)
+  const [footage, setFootage] = useState(0)
   const [failure, setFailure] = useState('')
   const [renaming, setRenaming] = useState(null)
   const [deleting, setDeleting] = useState(null)
@@ -272,7 +273,7 @@ export default function ProjectLanding({ projectSessions, onOpenProject, onCreat
       inert={leaving || lifted ? true : undefined}
       data-tauri-drag-region
     >
-      <LandingBackdrop still={leaving || Boolean(lifted)} />
+      <LandingBackdrop still={leaving || Boolean(lifted)} footage={footage} />
 
       <main className="landing-scroll">
         {failure ? <p className="landing-failure" role="alert">{failure}</p> : null}
@@ -338,16 +339,23 @@ export default function ProjectLanding({ projectSessions, onOpenProject, onCreat
           <Wordmark height={20} />
           {version ? <span className="ib-meta">v{version}</span> : null}
         </span>
-        <a
-          className="landing-credit ib-meta"
-          href={FOOTAGE_CREDIT}
-          onClick={(event) => {
-            event.preventDefault()
-            import('@tauri-apps/plugin-opener').then(({ openUrl }) => openUrl(FOOTAGE_CREDIT)).catch(() => {})
-          }}
-        >
-          Leaves in summer · Joaquim Baeta · CC BY 4.0
-        </a>
+        <span className="landing-footage-picker">
+          <IconButton
+            icon="chevron-left"
+            label="Previous background"
+            size="circle"
+            onClick={() => setFootage((i) => (i + LANDING_FOOTAGE.length - 1) % LANDING_FOOTAGE.length)}
+          />
+          <span className="ib-meta">
+            {footage + 1} / {LANDING_FOOTAGE.length}
+          </span>
+          <IconButton
+            icon="chevron-right"
+            label="Next background"
+            size="circle"
+            onClick={() => setFootage((i) => (i + 1) % LANDING_FOOTAGE.length)}
+          />
+        </span>
       </footer>
 
       {creating ? (
