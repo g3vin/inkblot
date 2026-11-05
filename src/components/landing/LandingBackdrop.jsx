@@ -5,7 +5,7 @@
  * The clip is the website's, made small and soft once, when it was encoded, so playing
  * and frosting it costs little:
  *
- *   ffmpeg -i leaves-summer.mp4 -an -vf "scale=480:270,gblur=sigma=6" \
+ *   ffmpeg -i leaves-summer.mp4 -an -vf "scale=480:270,gblur=sigma=3" \
  *     -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 30 -movflags +faststart leaves-frost.mp4
  *   (and the same to VP9 for leaves-frost.webm; the poster is one frame of it)
  *
@@ -16,16 +16,11 @@
  * Footage: "Leaves in summer" by Joaquim Baeta, CC BY 4.0 (THIRD-PARTY-NOTICES.md).
  */
 import { useEffect, useRef, useState } from 'react'
+import { LANDING_FOOTAGE } from './landingFootage'
 import './LandingBackdrop.css'
 
 /** The clip plays at half speed: the leaves drift rather than flutter behind the piles. */
 const PLAYBACK_RATE = 0.5
-
-const FOOTAGE = {
-  mp4: '/media/landing/leaves-frost.mp4',
-  webm: '/media/landing/leaves-frost.webm',
-  poster: '/media/landing/leaves-frost-poster.jpg',
-}
 
 const matches = (query) => typeof window !== 'undefined' && window.matchMedia?.(query).matches
 
@@ -42,7 +37,8 @@ function useMayPlay() {
   return mayPlay
 }
 
-export default function LandingBackdrop({ still = false }) {
+export default function LandingBackdrop({ still = false, footage = 0 }) {
+  const clipFiles = LANDING_FOOTAGE[footage] ?? LANDING_FOOTAGE[0]
   const videoRef = useRef(null)
   const mayPlay = useMayPlay()
   const [failed, setFailed] = useState(false)
@@ -64,30 +60,32 @@ export default function LandingBackdrop({ still = false }) {
     sync()
     document.addEventListener('visibilitychange', sync)
     return () => document.removeEventListener('visibilitychange', sync)
-  }, [playing])
+  }, [playing, footage])
 
   return (
     <div className="landing-backdrop" aria-hidden="true">
       <div className="landing-backdrop-footage">
         {mayPlay && !failed ? (
           <video
+            key={footage}
             ref={videoRef}
             muted
             loop
             playsInline
             preload="auto"
-            poster={FOOTAGE.poster}
+            poster={clipFiles.poster}
             onError={() => setFailed(true)}
           >
             {/* H.264 first: WebKit decodes it in hardware. */}
-            <source src={FOOTAGE.mp4} type="video/mp4" />
-            <source src={FOOTAGE.webm} type="video/webm" onError={() => setFailed(true)} />
+            <source src={clipFiles.mp4} type="video/mp4" />
+            <source src={clipFiles.webm} type="video/webm" onError={() => setFailed(true)} />
           </video>
         ) : (
-          <img src={FOOTAGE.poster} alt="" decoding="async" />
+          <img src={clipFiles.poster} alt="" decoding="async" />
         )}
       </div>
       <div className="landing-backdrop-scrim" />
+      <div className="landing-backdrop-grain" />
     </div>
   )
 }
