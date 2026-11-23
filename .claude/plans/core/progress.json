@@ -15,10 +15,18 @@
       "file": "items/04-citeproc-empty-library.md",
       "status": "blocked",
       "attempts": 0,
-      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "last_result": "waits on 01d (Not now)",
       "depends_on": [
         "01d"
       ]
+    },
+    {
+      "id": "15",
+      "file": "items/15-word-counts-skip-history.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": []
     },
     {
       "id": "03",
@@ -39,11 +47,21 @@
       "depends_on": []
     },
     {
+      "id": "01b",
+      "file": "items/01b-ab-gate.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": [
+        "01a"
+      ]
+    },
+    {
       "id": "01c",
       "file": "items/01c-prod-and-bundle.md",
-      "status": "blocked",
+      "status": "todo",
       "attempts": 0,
-      "last_result": "waits on 01b (moved to Not now after plan review round 3)",
+      "last_result": null,
       "depends_on": [
         "01b"
       ]
@@ -51,9 +69,9 @@
     {
       "id": "05",
       "file": "items/05-toolbar-state-dedupe.md",
-      "status": "blocked",
+      "status": "todo",
       "attempts": 0,
-      "last_result": "waits on 01c (blocked)",
+      "last_result": null,
       "depends_on": [
         "01c"
       ]
@@ -63,7 +81,7 @@
       "file": "items/06-compromise-lazy.md",
       "status": "blocked",
       "attempts": 0,
-      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "last_result": "waits on 01d (Not now)",
       "depends_on": [
         "01d"
       ]
@@ -81,11 +99,21 @@
     {
       "id": "19",
       "file": "items/19-lodash-debounce.md",
-      "status": "blocked",
+      "status": "todo",
       "attempts": 0,
-      "last_result": "waits on 01c (blocked)",
+      "last_result": null,
       "depends_on": [
         "01c"
+      ]
+    },
+    {
+      "id": "22",
+      "file": "items/22-check-tooling.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": [
+        "03"
       ]
     },
     {
@@ -93,7 +121,7 @@
       "file": "items/13-phosphor-two-weights.md",
       "status": "blocked",
       "attempts": 0,
-      "last_result": "waits on 01c (blocked)",
+      "last_result": "waits on 17 (Not now)",
       "depends_on": [
         "01c",
         "17"
@@ -102,9 +130,9 @@
     {
       "id": "23",
       "file": "items/23-parallel-test-runner.md",
-      "status": "blocked",
+      "status": "todo",
       "attempts": 0,
-      "last_result": "waits on 22 (moved to Not now after plan review round 3)",
+      "last_result": null,
       "depends_on": [
         "03",
         "22"
@@ -115,7 +143,7 @@
       "file": "items/09-citeproc-lazy.md",
       "status": "blocked",
       "attempts": 0,
-      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "last_result": "waits on 01d (Not now)",
       "depends_on": [
         "01d",
         "04"
@@ -126,7 +154,7 @@
       "file": "items/14-canvas-timeline-lazy.md",
       "status": "blocked",
       "attempts": 0,
-      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "last_result": "waits on 01d (Not now)",
       "depends_on": [
         "01d"
       ]

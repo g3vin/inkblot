@@ -1,58 +1,72 @@
 # 07 · The pre-bash hook blocks only what it means to block
 
 ## Problem
-Measured. `scripts/claude/pre-bash.mjs` matches patterns against the whole command string:
-`:29-40` for recursive grep, and `:45-53` for `cat` of the typeshare output and
-`cat`/`head` of the tokenizer JSON. A `head` of the typeshare file is allowed today.
+Measured. Read from `scripts/claude/pre-bash.mjs:29-60`:
+- **Recursive grep (`:30-43`).** The command is split into segments on
+  `&& || | ; \n`. In each segment, any word matching `/^(e|f)?grep$/` (unless it follows
+  `git`) with a `-r`, `-R` or `--recursive` flag blocks, unless an `--exclude-dir` flag is
+  present.
+- **Huge files (`:44-56`).** `cat`, `head`, `tail`, `less`, `more` or `bat` **anywhere**
+  in the command, together with the tokenizer name **anywhere**, blocks. So does `cat`,
+  `less`, `more` or `bat` anywhere together with the typeshare path anywhere. `head` and
+  `tail` of the typeshare file are allowed.
 
-It blocks innocent commands:
-- `git commit -m "avoid grep -r"`, with exit 2.
-- A heredoc whose **body** contains `grep -r`.
-- Any command that names the typeshare file anywhere and also contains `cat`, even when
-  `cat` acts on another file. The test at `:50` matches anywhere in the string.
+That gives these measured false positives, three of which hit this planning run:
+- `git commit -m "avoid grep -r"`: the segment contains the word `grep` with `-r`.
+- A heredoc body line `grep -r foo`: newline splitting makes it a segment.
+- `node -e '…'` or a script string containing `grep -r` text.
+- `echo "<typeshare path>" && cat README.md`, and
+  `rg -o … <tokenizer> | sort | uniq -c` followed by a `head` elsewhere: the file-name
+  and verb tests don't need to be in the same segment.
 
-This planning run hit it three times. Each false block costs a retry and teaches agents to
-distrust the hook.
+What is **not** blocked today, and stays unblocked: `bash -c 'grep -r x .'` (the word is
+`'grep`).
 
 ## Change
-- `scripts/claude/shellWords.mjs` (≤150 lines, with a header) splits a command into simple
-  commands on `;`, `&&`, `||`, `|` and newlines, outside quotes. It drops heredoc bodies
-  (`<<TAG` … `TAG`) and the contents of quoted strings that are **arguments of non-shell
-  commands**, such as a commit message.
-- Recursive grep is blocked when any word of a simple command is `grep`, `egrep` or
-  `rgrep`, and that grep's own flags include `-r`, `-R` or `--recursive`.
-- Wrapper words (`xargs`, `find … -exec`, `time`, `env`, `sudo`, `nice`, `command`) are
-  skipped when locating the grep word, so everything blocked today stays blocked.
-  `sh -c '…'` and `bash -c '…'` have their string argument parsed recursively.
-- A huge-file read is blocked when `cat`, `head`, `tail`, `less`, `more` or `bat` takes
-  that file as an argument in the same simple command. The current per-file rules carry
-  over unchanged: `head` of the typeshare file stays allowed, as today.
-- Messages are unchanged. `private-writing.mjs` is untouched.
-- New suite `tests/unit/claudehooks.mjs`, added to SUITES, feeds hook JSON on stdin and
-  asserts exit codes for a table of 30 or more commands.
-  - **True positives**, all blocked today and still blocked:
-    - plain `grep -r`, `-R` and `--recursive`
-    - `xargs grep -r`, `find . -exec grep -r x {} \;`, `time grep -r`, `env X=1 grep -r`,
-      `sudo grep -rn`, `bash -c 'grep -r x .'`
-    - `cat` of the typeshare file
-    - `cat`, `head`, `tail` and `bat` of the tokenizer
-    - `cat <typeshare> | rg x`
-  - **False positives**, now allowed: the commit message, the heredoc body, and
-    `echo "<typeshare path>" && cat README.md`.
-  - Unchanged cases: `rg` on any file, and `head` of the typeshare file.
+- Keep the current rules and add precision only:
+  1. **The recursive-grep test** works on a blanked copy of the command:
+     - Heredoc bodies are blanked, **except** a heredoc fed to `bash`, `sh`, `zsh`,
+       `node`, `python` or `python3`. Its body is code, so it keeps today's per-line
+       treatment.
+     - The contents of single-quoted strings are blanked.
+     - In double-quoted strings, everything is blanked except `$( … )` and backtick
+       substitutions, which are code.
+     - Quote characters stay, so segments split where they do today.
+  2. **The huge-file test** works on the **original, unblanked** text, per segment.
+     Segments are found by splitting the blanked copy and taking the same character
+     ranges from the original. So the verb and the file must be in the same segment,
+     but a quoted path still counts. A `$( … )` inside quotes is its own segment.
+- Unchanged: the `/^(e|f)?grep$/` word rule (fgrep included), the `git grep` allowance,
+  the `--exclude-dir` allowance, `xargs`/`find -exec`/`time`/`env`/`sudo` before grep
+  (still blocked, since the grep word is in the segment), and all messages.
+- Put the blanking helper in `scripts/claude/shellText.mjs` (≤60 lines, with a header).
+- Extend **`tests/unit/hooks.mjs`** (it already covers pre-bash at `:49-53`) rather than
+  adding a suite.
 
 ## Contract
-- `npm test -- claudehooks` passes.
-- Before the change, run the same table against `main`'s hook in a temp worktree: every
-  true positive exits 2 there too. This proves the table matches today's behaviour.
-- Hook latency per call is no higher than main's. Measure
-  `time node scripts/claude/pre-bash.mjs < case.json` 20 times on each side, interleaved;
-  the head median is ≤ the base median + 2 ms.
-- No-regression: `npm run check`.
+- New cases in `hooks.mjs`.
+  - **Unchanged blocks:** `grep -rn foo src`, `fgrep -r x .`, `egrep -R x .`,
+    `xargs grep -r x`, `find . -name '*.js' -exec grep -r x {} \;`, `time grep -r x .`,
+    `env A=1 grep -r x .`, `sudo grep -rn x .`, `cat` of the typeshare file,
+    `cat`/`head`/`tail`/`bat` of the tokenizer, `cat <typeshare> | rg x`,
+    `cat "src/types/inkblot-core.ts"`, `less '<tokenizer path>'`, `echo "$(cat src/types/inkblot-core.ts)"`,
+    a backtick `cat src/types/inkblot-core.ts` inside double quotes, `bash <<EOF` with a body line
+    `grep -r x .`, and `node <<EOF` with a body that runs `cat src/types/inkblot-core.ts`.
+  - **Unchanged allows:** `git grep -r foo`, `grep -r --exclude-dir=node_modules x .`,
+    `rg foo src | grep -v bar`, `head -5` of the typeshare file, and
+    `bash -c 'grep -r x .'`.
+  - **Now allowed:** the commit message, the heredoc body, the `node -e` string, the
+    `echo … && cat README.md` case, and an `rg -o` of the tokenizer with a `head` in
+    another segment.
+- Each "unchanged" case is run against **main's** hook as well, via a temp worktree, and
+  gives the same exit code. That proves the cases reflect today.
+- Latency: 20 interleaved runs per side of
+  `node scripts/claude/pre-bash.mjs < case.json`. The head median is ≤ the base median
+  + 2 ms. Process start dominates both.
+- No-regression: `npm test -- hooks` and `npm run check`.
 
 ## Risks
-None from the list. A parser gap could let a real recursive grep through, which is why the
-true-positive table is checked against main first.
+None from the list. `private-writing.mjs` is untouched.
 
 ## Depends on
 —
