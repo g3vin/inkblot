@@ -1,0 +1,135 @@
+{
+  "updated": "2026-11-23",
+  "note": "Order is rank order. Statuses per LOOP.md: todo, doing, passed (evaluated, not on main), done (on main), blocked. Items that failed plan review round 3 were removed; see PLAN.md \"Not now\".",
+  "items": [
+    {
+      "id": "02",
+      "file": "items/02-lint-unused-green.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": []
+    },
+    {
+      "id": "04",
+      "file": "items/04-citeproc-empty-library.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "01d"
+      ]
+    },
+    {
+      "id": "03",
+      "file": "items/03-test-isolation.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": [
+        "02"
+      ]
+    },
+    {
+      "id": "01a",
+      "file": "items/01a-perf-harness.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": []
+    },
+    {
+      "id": "01c",
+      "file": "items/01c-prod-and-bundle.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01b (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "01b"
+      ]
+    },
+    {
+      "id": "05",
+      "file": "items/05-toolbar-state-dedupe.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01c (blocked)",
+      "depends_on": [
+        "01c"
+      ]
+    },
+    {
+      "id": "06",
+      "file": "items/06-compromise-lazy.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "01d"
+      ]
+    },
+    {
+      "id": "18",
+      "file": "items/18-doc-drift.md",
+      "status": "todo",
+      "attempts": 0,
+      "last_result": null,
+      "depends_on": [
+        "02"
+      ]
+    },
+    {
+      "id": "19",
+      "file": "items/19-lodash-debounce.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01c (blocked)",
+      "depends_on": [
+        "01c"
+      ]
+    },
+    {
+      "id": "13",
+      "file": "items/13-phosphor-two-weights.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01c (blocked)",
+      "depends_on": [
+        "01c",
+        "17"
+      ]
+    },
+    {
+      "id": "23",
+      "file": "items/23-parallel-test-runner.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 22 (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "03",
+        "22"
+      ]
+    },
+    {
+      "id": "09",
+      "file": "items/09-citeproc-lazy.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "01d",
+        "04"
+      ]
+    },
+    {
+      "id": "14",
+      "file": "items/14-canvas-timeline-lazy.md",
+      "status": "blocked",
+      "attempts": 0,
+      "last_result": "waits on 01d (moved to Not now after plan review round 3)",
+      "depends_on": [
+        "01d"
+      ]
+    }
+  ]
+}
