@@ -25,9 +25,9 @@
     {
       "id": "15",
       "file": "items/15-word-counts-skip-history.md",
-      "status": "doing",
+      "status": "passed",
       "attempts": 1,
-      "last_result": null,
+      "last_result": "word count of a 10k-word, 200-version text doc (23 MB, release): 13.0 ms → 5.0 ms (38–39%, target re-planned 20% → 40% with user sign-off; floor ~32%); equality vs full-parse oracle incl. malformed inputs; check:rust, workspace build, npm run check (3014 assertions), build pass; perf/word-counts-skip-history 3981f30",
       "depends_on": []
     },
     {
