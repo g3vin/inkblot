@@ -18,8 +18,6 @@ import { nativeInfo, rustLog } from './native'
 import { perfSnapshot } from './perf'
 import { documentShingles, guardAgainstDocuments, scrubHomeEverywhere, summarize } from './sanitize'
 
-export const SCHEMA = 1
-
 /** The bridge state a report shows. Read-aloud text and sources are never among them. */
 const EVENTS: EventType[] = [
   'tabsChanged', 'activeEditorChanged', 'docChanged', 'toolbarState', 'viewOptions',
@@ -100,7 +98,8 @@ export async function buildReport({ kind, error }: ReportOptions): Promise<Repor
     }
   }
   const report: Report = {
-    schema: SCHEMA,
+    // Matches `SCHEMA` in inkblot-core's diagnostics/mod.rs. A literal, so the bundler inlines it.
+    schema: 1,
     kind,
     createdAt: new Date().toISOString(),
     redactions: 0,

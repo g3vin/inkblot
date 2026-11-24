@@ -7,13 +7,12 @@
  * hidden layer costs no scanning; the rest are hidden by CSS keyed on
  * `data-hide-marks` on the root element (`components/EditorMarks.css`), so nothing is rebuilt.
  */
-import { useSyncExternalStore } from 'react'
 import { getObjectPreference, setPreference } from './preferences'
 import type { MarkVisibility } from '../types/inkblot-core'
 
 export type MarkLayerId = keyof MarkVisibility
 
-export const MARK_VISIBILITY_KEY = 'inkblot-mark-visibility'
+const MARK_VISIBILITY_KEY = 'inkblot-mark-visibility'
 
 /** The layers in the order the Show menu lists them. */
 export const MARK_LAYERS: { id: MarkLayerId; label: string; icon: string }[] = [
@@ -53,11 +52,6 @@ export function getMarkVisibility(): MarkVisibility {
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => { listeners.delete(listener) }
-}
-
-/** Every layer's visibility, re-rendering when one changes. */
-export function useMarkVisibility(): MarkVisibility {
-  return useSyncExternalStore(subscribe, getMarkVisibility, getMarkVisibility)
 }
 
 /** Hear every change (the surface publishes them as `viewOptions.marks`). */

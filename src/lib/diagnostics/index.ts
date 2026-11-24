@@ -17,7 +17,6 @@ import { buildReport, guardNote, type Report } from './snapshot'
 import { scrubHomeEverywhere } from './sanitize'
 
 export { buildReport, describeReport, type Report } from './snapshot'
-export { addCrumb } from './breadcrumbs'
 export {
   deleteAllReports, expectReload, reportCounts, revealReport, takeNotices, type ReportCounts,
 } from './native'
@@ -43,7 +42,7 @@ export async function saveBugReport(note?: string): Promise<string | null> {
 }
 
 /** A crash report for an error the page caught: a render crash or an uncaught error. */
-export async function saveCrashReport(error: CapturedError): Promise<string | null> {
+async function saveCrashReport(error: CapturedError): Promise<string | null> {
   return writeReport('js', await buildReport({ kind: 'js', error }))
 }
 
