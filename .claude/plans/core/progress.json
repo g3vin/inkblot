@@ -34,8 +34,8 @@
     {
       "id": "03",
       "file": "items/03-test-isolation.md",
-      "status": "todo",
-      "attempts": 0,
+      "status": "doing",
+      "attempts": 1,
       "last_result": null,
       "depends_on": [
         "02"
