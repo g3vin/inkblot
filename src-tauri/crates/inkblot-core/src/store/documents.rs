@@ -176,6 +176,14 @@ impl ProjectStore {
 
     /// The document's JSON, or `None` when there is no such file.
     pub fn load_document(&self, project_name: &str, doc_name: &str) -> Result<Option<Value>> {
+        match self.load_document_text(project_name, doc_name)? {
+            Some(text) => Ok(Some(serde_json::from_str(&text)?)),
+            None => Ok(None),
+        }
+    }
+
+    /// The document file's text, unparsed, or `None` when there is no such file.
+    pub fn load_document_text(&self, project_name: &str, doc_name: &str) -> Result<Option<String>> {
         let file_path = join_path(&[
             &self.project_root(project_name),
             &format!("{doc_name}.json"),
@@ -183,9 +191,7 @@ impl ProjectStore {
         if !exists(&file_path) {
             return Ok(None);
         }
-        Ok(Some(serde_json::from_str(&std::fs::read_to_string(
-            &file_path,
-        )?)?))
+        Ok(Some(std::fs::read_to_string(&file_path)?))
     }
 
     pub fn document_exists(&self, project_name: &str, doc_name: &str) -> bool {
