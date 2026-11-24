@@ -198,11 +198,14 @@ pub async fn project_word_counts(
     let tree = store.list_project_tree(&project_name);
     let mut counts = Vec::new();
     for file in inkblot_core::search::flatten_project_files(&tree) {
-        if let Some(raw) = store
-            .load_document(&project_name, &file.path)
+        if let Some(text) = store
+            .load_document_text(&project_name, &file.path)
             .map_err(failed)?
         {
-            counts.push(inkblot_core::store::stats::count_document(&file.path, &raw));
+            counts.push(
+                inkblot_core::store::stats::count_document_json(&file.path, &text)
+                    .map_err(failed)?,
+            );
         }
     }
     Ok(counts)

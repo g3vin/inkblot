@@ -43,6 +43,9 @@ use super::clock::iso8601_from_millis;
 use super::StoreError;
 use crate::types::{DayStat, DocWordCount, StatsScope, StatsTotals, TimerRun, WritingSession};
 
+mod text_counts;
+pub use text_counts::count_document_json;
+
 type Result<T> = std::result::Result<T, StoreError>;
 
 /// Compact a month file once it holds this many lines per live session.
