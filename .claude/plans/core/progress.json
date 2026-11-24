@@ -5,10 +5,11 @@
     {
       "id": "02",
       "file": "items/02-lint-unused-green.md",
-      "status": "todo",
-      "attempts": 0,
-      "last_result": null,
-      "depends_on": []
+      "status": "passed",
+      "attempts": 2,
+      "last_result": "lint:unused fail → pass; npm run check exit 1 at lint:unused (19.6 s) → exit 0 in 72.9 s; assertions 3013 → 3014; eager bundle −33 B raw, −3 B gz; chore/lint-unused 6816515 (attempt 1 failed: eager gz +7 B from un-inlined SCHEMA)",
+      "depends_on": [],
+      "check_wall_s": 72.9
     },
     {
       "id": "04",
