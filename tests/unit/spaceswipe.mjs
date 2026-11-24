@@ -252,8 +252,13 @@ function Strip() {
 const stripRoot = createRoot(document.getElementById('root'))
 await act(async () => { stripRoot.render(React.createElement(StrictMode, null, React.createElement(Strip))) })
 const indicator = document.querySelector('.sidebar-tabs-indicator')
-const pointer = (type, clientX) => act(() => {
-  indicator.dispatchEvent(new dom.window.MouseEvent(type, { clientX, button: 0, bubbles: true, cancelable: true }))
+// On the test's clock, like the wheel: the indicator reads a release's speed from
+// timeStamp, and jsdom's own stamps stretch with however busy the process is.
+const pointer = (type, clientX, gap = 8) => act(() => {
+  clock += gap
+  const event = new dom.window.MouseEvent(type, { clientX, button: 0, bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'timeStamp', { value: clock })
+  indicator.dispatchEvent(event)
 })
 
 pointer('pointerdown', 100)
@@ -265,7 +270,7 @@ ok('and the strip shows it is held', !!document.querySelector('.sidebar-tabs.is-
 pointer('pointermove', 100 + STEP * 2.3)
 // Held still before letting go, so the release has no speed to flick with.
 await act(() => new Promise((resolve) => setTimeout(resolve, 150)))
-pointer('pointerup', 100 + STEP * 2.3)
+pointer('pointerup', 100 + STEP * 2.3, 150)
 await act(() => new Promise((resolve) => setTimeout(resolve, 800)))
 ok('letting go chooses the tab it is over', strip.index === 2 && strip.progress === 2 && !strip.dragging)
 
