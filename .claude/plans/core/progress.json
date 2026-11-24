@@ -34,9 +34,9 @@
     {
       "id": "03",
       "file": "items/03-test-isolation.md",
-      "status": "doing",
+      "status": "passed",
       "attempts": 1,
-      "last_result": null,
+      "last_result": "per-suite alone: print, typeset fail -> 63/63 pass; full npm test 5/5 pass, 3014 assertions; spaceswipe flick stamped from the test clock; test/suite-isolation 6f14768",
       "depends_on": [
         "02"
       ]
