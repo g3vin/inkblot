@@ -4,10 +4,9 @@ Measured 2026-11-23 on `main` at bb32f28 (macOS, Apple Silicon, 14 cores, warm c
 Every later change is judged against these numbers. Measured = run or timed; Inferred =
 argued from code. Only the `/?mock` page, fixtures and test stubs were used. No writer data.
 
-Measuring scripts are in `harness/`. Its `common.mjs` drives `/?mock` with Playwright, and its `run.mjs` and `analyze.mjs`
-produce the runtime table. They expect `npm run dev` on :5173 and `npm i --no-save playwright-core`.
-Fix the hard-coded Chromium path in `common.mjs` and the scratch path in `per-suite.sh` before reuse
-(items 01a–01d turn them into a committed script).
+The runtime numbers below were taken with a throwaway harness, since ported to
+`scripts/dev/perf.mjs` (item 01a; see "Harness baseline (dev)" for its own numbers).
+`harness/per-suite.sh` remains until item 22.
 
 ## Summary
 
@@ -125,3 +124,26 @@ GAPs: production build not measured (?mock exists only in dev, main.jsx:31); nex
 - Doc drift: scripts/README.md:24 names nonexistent tests/unit/voice-reference.json; scripts/README.md:12 names `npm run lexicon` (no such script); tests/unit/run.mjs header lists 58/63 suites (missing maplib, maptrace, mapdom, mapchrome, toolwheel).
 - GAP: audit.mjs not read; tokens.css generated header not verified.
 
+## Harness baseline (dev)
+
+`node scripts/dev/perf.mjs all --throttle 4` (20 runs; heap and idle 3), plus heap and idle
+at 1x, on `main` at 647da32 (2026-11-24), Chromium 1243 via `CHROMIUM`. Medians. All Measured.
+A sanity check of the port, not a gate: each primary within 2x of the table above.
+
+| scenario | primary (* = gate) | 4x | above, 4x |
+|---|---|---|---|
+| load | dcl / landing / longTasks | 3178 / 3443 / 13 | 3320 / 3615 / 13-14 |
+| project | open / longTasks | 3236 / 7 | 3001 / – |
+| docopen | chapter / longDoc / longTasks | 792 / 676 / 2 | 814 / 1043 / – |
+| typing | paintP95 / longTasks | 123 / 32 | 154 / 53 |
+| scroll | frameP95 / over20 | 16.7 / 0 | 16.8 / 2 |
+| views | canvas / timeline / map | 485 / 539 / 766 | 607 / 638 / 741 |
+| heap | growthKb / nodesPerCycle | 16 / 0 (1x: 151 / 0) | 1x: 69 / 0 |
+| idle | taskMs / rafCalls | 264 / 0 (1x: 329 / 0) | 1x: 132 / 0 |
+
+- Outside 2x: idle taskMs at 1x (329 vs 132) and heap growthKb at 1x (151 vs 69). The old
+  harness, run on the same tree the same day, gives 331-398 ms and 151.9 KB, so the port
+  measures what it did; the difference is drift since bb32f28, not the port. scroll over20
+  is 0 against 2, a count too small to compare by ratio.
+- heap growthKb moves 16-151 between runs and throttles: too noisy to gate on before
+  item 01b sizes its runs.
