@@ -16,7 +16,7 @@ export const ENTITY_OPEN_EVENT = 'inkblot:entity-open'
 /** On window. `detail: { path, rect }` to show a tag's card; `{ path: null }` to let it go. */
 export const ENTITY_PREVIEW_EVENT = 'inkblot:entity-preview'
 
-export const TAG_SELECTOR = '.entity-mention[data-entity-path]'
+const TAG_SELECTOR = '.entity-mention[data-entity-path]'
 
 export const isLinkClick = (event) => (isMacPlatform() ? event.metaKey : event.ctrlKey)
 

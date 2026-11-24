@@ -18,7 +18,7 @@ import { nativeInfo, rustLog } from './native'
 import { perfSnapshot } from './perf'
 import { documentShingles, guardAgainstDocuments, scrubHomeEverywhere, summarize } from './sanitize'
 
-export const SCHEMA = 1
+const SCHEMA = 1
 
 /** The bridge state a report shows. Read-aloud text and sources are never among them. */
 const EVENTS: EventType[] = [

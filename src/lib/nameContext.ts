@@ -48,7 +48,7 @@ export function onNameContextReady(listener: () => void): () => void {
 const OPENERS = /[\s"'“‘«([—–-]+$/u
 
 /** Does the word at `from` begin a sentence (or the text)? */
-export function startsSentence(text: string, from: number): boolean {
+function startsSentence(text: string, from: number): boolean {
   const before = text.slice(0, from).replace(OPENERS, '')
   return before === '' || /[.!?…:;]$/u.test(before)
 }
