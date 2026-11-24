@@ -9,8 +9,9 @@
 import { JSDOM } from 'jsdom'
 import { installGlobals } from './install-globals.mjs'
 
-const dom = new JSDOM('<!doctype html><html><body></body></html>')
-installGlobals(dom.window, ['document', 'navigator', 'DOMParser', 'Node', 'Element', 'HTMLElement'])
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true })
+installGlobals(dom.window, ['document', 'navigator', 'DOMParser', 'Node', 'Element', 'HTMLElement',
+  'requestAnimationFrame', 'cancelAnimationFrame'])
 Object.defineProperty(globalThis, 'window', { value: dom.window, writable: true, configurable: true })
 
 const sizes = await import('../../src/print/pageSizes.ts')

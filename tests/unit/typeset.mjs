@@ -57,8 +57,8 @@ const ok = (l, c) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${l}`); if (!c) proc
 {
   const { JSDOM } = await import('jsdom')
   const { installGlobals } = await import('./install-globals.mjs')
-  const dom = new JSDOM('<!doctype html><html><body></body></html>')
-  installGlobals(dom.window, ['document', 'navigator', 'DOMParser', 'Node', 'Element', 'HTMLElement'])
+  const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true })
+  installGlobals(dom.window, ['document', 'navigator', 'DOMParser', 'Node', 'Element', 'HTMLElement', 'requestAnimationFrame', 'cancelAnimationFrame'])
   if (!globalThis.window) Object.defineProperty(globalThis, 'window', { value: dom.window, writable: true, configurable: true })
   const { Editor } = await import('@tiptap/core')
   const { StarterKit } = await import('@tiptap/starter-kit')

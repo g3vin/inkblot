@@ -130,6 +130,9 @@
  * The `html` suite installs a jsdom document, because prosemirror-model binds to
  * `window.document` at module scope and throws under bare Node.
  *
+ * Suites share one process and none restores the globals it installs, so a suite can
+ * pass in the full run on an earlier suite's leftovers: install every global you use.
+ *
  * Adding a suite: write `<name>.mjs` using `ok` from assert.mjs, and add its name to
  * SUITES below. Mount real components under StrictMode where you can (see dom.mjs,
  * editor.mjs), and give them stable callback props — a fresh identity per render can
