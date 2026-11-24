@@ -18,8 +18,8 @@ parses every document into a full `serde_json::Value`, embedded version history 
      count where today it counts 0.
   2. Otherwise, deserialize into `TextCountOnly { content: Value }` with a hand-written
      `Deserialize` whose visitor implements **only** `visit_map`. It reads `content`,
-     defaults to `Null` when the key is absent, errors on a duplicate key, and skips
-     every other key as `IgnoredAny`.
+     defaults to `Null` when the key is absent, errors on a duplicate key, and checks
+     every other key as a full parse would, then drops it (see Speed).
   3. If that deserialization **fails for any reason** (top-level array, string, number,
      duplicate `content` key, invalid JSON), fall back to today's full `Value` path for
      that document. The Ok/Err outcome and the count then match today exactly, and only
@@ -47,7 +47,13 @@ parses every document into a full `serde_json::Value`, embedded version history 
     - `content` as a string
 - **Speed:** an `#[ignore]` test (`cargo test -p inkblot-core --release -- --ignored
   word_counts_speed`) runs 50 old and new parses, interleaved, on a 10k-word,
-  200-version text document. The new median is ≤20% of the old one.
+  200-version text document. The new median is ≤40% of the old one.
+  - Re-planned with the user's sign-off (attempt 1): the original ≤20% can't be met
+    together with error equality. Every byte of history must still be validated, and
+    measured on this fixture that floor is about 32% even with `IgnoredAny`, which
+    checks too little to use (it takes `1e400` and nesting past 128).
+  - Other keys are checked by a `deserialize_any` visitor that drops each value, not
+    `IgnoredAny`, so the narrow parse refuses exactly what a full parse refuses.
 - No-regression: `npm run check:rust`, `cd src-tauri && cargo build -q --workspace`,
   `npm run check` and `npm run build`.
 
