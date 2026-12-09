@@ -45,9 +45,9 @@
     {
       "id": "01a",
       "file": "items/01a-perf-harness.md",
-      "status": "doing",
-      "attempts": 2,
-      "last_result": null,
+      "status": "passed",
+      "attempts": 3,
+      "last_result": "perf.mjs harness committed, all 8 scenarios within 2x of baseline (third attempt, user sign-off); chore/perf-harness b4a6547",
       "depends_on": []
     },
     {
