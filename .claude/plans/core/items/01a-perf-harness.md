@@ -9,7 +9,9 @@ re-derive the method (agent-felt), and no contract could be checked mechanically
 ## Change
 Port the harness into `scripts/dev/perf.mjs` (CLI, ≤150 lines) plus
 `scripts/dev/perf/scenarios.mjs` and `scripts/dev/perf/page.mjs`, each ≤250 lines.
-Together that is ≤400 changed lines, most of it moved from the harness.
+Together that is ≤460 new lines, most of it moved from the harness.
+  - Re-planned with the user's sign-off (attempt 1): the original ≤400 couldn't hold all
+    eight scenarios and the header docs; each file stays under its own cap.
 - Scenarios: `load`, `project`, `docopen`, `typing`, `scroll`, `views` (first and second
   open of canvas, timeline and map), `heap`, `idle`, and `all`. Flags: `--throttle 1|4`,
   `--runs N` (default 20), `--json <file>`, `--port`.

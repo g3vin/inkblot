@@ -45,9 +45,9 @@
     {
       "id": "01a",
       "file": "items/01a-perf-harness.md",
-      "status": "blocked",
-      "attempts": 1,
-      "last_result": "Second evaluator FAIL on chore/perf-harness b856c72: the refactor made idle call quiet(page,10000), which drops the 10 s window, so idle longTasks/worstTask/LoAF always read 0 (fix: takePerf then waitForTimeout(10000)). Minor: heap longTasks include page load. Primaries all within 2x; check+build pass.",
+      "status": "passed",
+      "attempts": 3,
+      "last_result": "perf.mjs harness committed, all 8 scenarios within 2x of baseline (third attempt, user sign-off); chore/perf-harness b4a6547",
       "depends_on": []
     },
     {

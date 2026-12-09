@@ -27,6 +27,8 @@ won't work here.
    (`--list` prints the ids). For a specific interaction, `capture.mjs` and `measure.mjs` show
    how to drive the page (and `window.__ibMenuClick('More › Rename…')` for native menus).
    If a browser tool is attached, you can drive `?mock` with it instead.
+   To measure speed rather than look, run `node scripts/dev/perf.mjs <scenario|all> [--throttle 4]`
+   (it starts and stops its own dev server; its header lists the scenarios).
 
 Only ever look at the mock's projects. Never run or screenshot the desktop app against
 the writer's real projects: they are private (CLAUDE.md → "Never read the writer's
