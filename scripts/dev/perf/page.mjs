@@ -35,16 +35,17 @@ export const SEED = makeSeed()
 
 /* ---------------- server and browser ---------------- */
 
-/** `npm run dev` on `port`, resolved once it answers; `stop()` ends it. */
-export async function startDev(port, cwd = repo) {
-  const child = spawn('npm', ['run', 'dev', '--', '--port', String(port), '--strictPort'], { cwd, stdio: 'ignore', detached: true })
+/** `npm run dev` on `port` (or `vite preview` of the build in `outDir`), resolved once it answers; `stop()` ends it. */
+export async function startDev(port, cwd = repo, outDir) {
+  const command = outDir ? ['exec', '--', 'vite', 'preview', '--outDir', outDir] : ['run', 'dev', '--']
+  const child = spawn('npm', [...command, '--port', String(port), '--strictPort'], { cwd, stdio: 'ignore', detached: true })
   const stop = () => { try { process.kill(-child.pid) } catch { /* already gone */ } }
   // Node runs no 'exit' handlers on a signal, and the server is detached: end it here too.
   process.once('exit', stop)
   for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.once(signal, () => { stop(); process.exit(code) })
   const url = `http://localhost:${port}`
   for (let waited = 0; waited < 60000; waited += 250) {
-    if (child.exitCode !== null) throw new Error(`npm run dev exited (${child.exitCode}); is port ${port} taken?`)
+    if (child.exitCode !== null) throw new Error(`npm ${command[0]} exited (${child.exitCode}); is port ${port} taken?`)
     try { if ((await fetch(url)).ok) return { url, stop } } catch { /* not up yet */ }
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
@@ -71,12 +72,20 @@ export async function launch() {
 
 /* ---------------- the page ---------------- */
 
-/** A fresh context on `/?mock`, seeded, with the observers in before any app script. */
-export async function openMock(browser, { url, throttle = 1 }) {
+/**
+ * A fresh context on `/?mock`, seeded, with the observers in before any app script. A
+ * production build has no `?mock` branch, so `mock` (tauri-mock.js's source) goes in as
+ * an init script. `injectDelay` and `slowChunk` slow the page on purpose, for the A/B
+ * gate's own tests.
+ */
+export async function openMock(browser, { url, throttle = 1, mock, injectDelay, slowChunk }) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 } })
   const page = await context.newPage()
   page.on('pageerror', (error) => console.error('page error:', error.message))
   await page.addInitScript((seed) => { window.__ibMockSeed = seed }, SEED)
+  if (mock) await page.addInitScript({ content: mock })
+  if (injectDelay) await page.addInitScript((ms) => addEventListener('keydown', () => { for (const end = performance.now() + ms; performance.now() < end;); }, true), injectDelay)
+  if (slowChunk) await page.route((u) => u.href.includes(slowChunk.pattern), async (route) => { await new Promise((resolve) => setTimeout(resolve, slowChunk.ms)); await route.continue() })
   await page.addInitScript(() => {
     window.__perf = { lt: [], loaf: [] }
     performance.setResourceTimingBufferSize(10000)

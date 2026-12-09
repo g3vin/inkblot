@@ -2,6 +2,7 @@
  * perf.mjs — the page's speed on `/?mock`, measured the same way every time.
  *
  *   node scripts/dev/perf.mjs <scenario|all> [--throttle 1|4] [--runs N] [--json <file>] [--port N]
+ *   node scripts/dev/perf.mjs ab <scenario,…> --base <git-ref> …   (the A/B gate: perf/ab.mjs)
  *
  *   scenarios  load, project, docopen, typing, scroll, views, heap, idle (scenarios.mjs)
  *   --throttle CPU slowdown through DevTools (default 1)
@@ -27,6 +28,7 @@ const flag = (name, fallback) => {
   return i >= 0 ? args[i + 1] : fallback
 }
 const [which] = args
+if (which === 'ab') process.exit(await (await import('./perf/ab.mjs')).ab(args.slice(1)))
 const names = which === 'all' ? Object.keys(SCENARIOS) : [which]
 if (!which || names.some((name) => !SCENARIOS[name])) {
   console.error(`Usage: perf.mjs <${Object.keys(SCENARIOS).join('|')}|all> [--throttle 1|4] [--runs N] [--json <file>] [--port N]`)

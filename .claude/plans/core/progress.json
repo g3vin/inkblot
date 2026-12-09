@@ -53,8 +53,8 @@
     {
       "id": "01b",
       "file": "items/01b-ab-gate.md",
-      "status": "todo",
-      "attempts": 0,
+      "status": "doing",
+      "attempts": 1,
       "last_result": null,
       "depends_on": [
         "01a"
