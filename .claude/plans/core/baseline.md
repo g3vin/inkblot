@@ -127,7 +127,7 @@ GAPs: production build not measured (?mock exists only in dev, main.jsx:31); nex
 ## Harness baseline (dev)
 
 `node scripts/dev/perf.mjs all --throttle 4` (20 runs; heap and idle 3), plus heap and idle
-at 1x, on `main` at 647da32 (2026-11-24), Chromium 1243 via `CHROMIUM`. Medians. All Measured.
+at 1x, on a 647da32 tree with this harness (2026-11-24), Chromium 1243 via `CHROMIUM`. Medians. All Measured.
 A sanity check of the port, not a gate: each primary within 2x of the table above.
 
 | scenario | primary (* = gate) | 4x | above, 4x |
@@ -145,5 +145,11 @@ A sanity check of the port, not a gate: each primary within 2x of the table abov
   harness, run on the same tree the same day, gives 331-398 ms and 151.9 KB, so the port
   measures what it did; the difference is drift since bb32f28, not the port. scroll over20
   is 0 against 2, a count too small to compare by ratio.
-- heap growthKb moves 16-151 between runs and throttles: too noisy to gate on before
-  item 01b sizes its runs.
+- Noisy counts. heap growthKb moved 16-151 between sessions (an evaluator's rerun: 62 at
+  4x; 68, 97, 151 at 1x, against the old harness's 69). typing longTasks at 4x was 32 here,
+  17 in the evaluator's full run and 35 in its 6-run rerun (old harness: 24-39), against
+  53 above. Both ports agree run for run; the count itself drifts between sessions. Item
+  01b must size `--runs` for these, and heap and idle (3 runs by default) are underpowered
+  for a one-sided Mann-Whitney until it does.
+- Not ported from the throwaway harness: resource and module counts on load, new modules
+  per view (the lazy-loading items will want them), and the CPU-profile analyser.

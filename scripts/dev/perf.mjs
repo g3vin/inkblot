@@ -60,8 +60,8 @@ function report(name, { primary, samples, loaf }) {
   if (loaf.length) console.log(`  LoAF scripts:\n    ${loaf.join('\n    ')}`)
 }
 
-const server = await startDev(port)
 const browser = await launch()
+const server = await startDev(port)
 const results = {}
 try {
   for (const name of names) {

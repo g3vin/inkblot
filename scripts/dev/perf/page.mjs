@@ -39,7 +39,9 @@ export const SEED = makeSeed()
 export async function startDev(port, cwd = repo) {
   const child = spawn('npm', ['run', 'dev', '--', '--port', String(port), '--strictPort'], { cwd, stdio: 'ignore', detached: true })
   const stop = () => { try { process.kill(-child.pid) } catch { /* already gone */ } }
+  // Node runs no 'exit' handlers on a signal, and the server is detached: end it here too.
   process.once('exit', stop)
+  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.once(signal, () => { stop(); process.exit(code) })
   const url = `http://localhost:${port}`
   for (let waited = 0; waited < 60000; waited += 250) {
     if (child.exitCode !== null) throw new Error(`npm run dev exited (${child.exitCode}); is port ${port} taken?`)
