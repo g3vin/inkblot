@@ -189,7 +189,7 @@ export const SCENARIOS = {
     async once(browser, env) {
       const opened = await inProject(browser, env, 'Chapter one')
       const { page, cdp } = opened
-      await page.waitForTimeout(1000)
+      await quiet(page, 1000)
       const snap = async () => {
         await cdp.send('HeapProfiler.collectGarbage'); await cdp.send('HeapProfiler.collectGarbage')
         const { usedSize } = await cdp.send('Runtime.getHeapUsage')
@@ -227,7 +227,7 @@ export const SCENARIOS = {
       await cdp.send('Performance.enable')
       const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]))
       const before = await metrics()
-      await quiet(page, 10000)
+      await takePerf(page); await page.waitForTimeout(10000)
       const after = await metrics()
       const counts = await page.evaluate(() => window.__idle)
       return finish(opened, {

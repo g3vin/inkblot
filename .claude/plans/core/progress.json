@@ -46,7 +46,7 @@
       "id": "01a",
       "file": "items/01a-perf-harness.md",
       "status": "doing",
-      "attempts": 1,
+      "attempts": 2,
       "last_result": null,
       "depends_on": []
     },
