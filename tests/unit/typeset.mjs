@@ -512,8 +512,8 @@ const ok = (l, c) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${l}`); if (!c) proc
 
   const page = wrap.coverPage(g, set, { front: 'data:f', back: 'data:b', spine: 'data:s' })
   const imgs = [...page.querySelectorAll('img')]
-  ok('the cover prints as one page the size of the wrap, each picture on its part',
-    page.style.width === `${mmToPx(g.wrapWidthMm)}px` && imgs.length === 3 && imgs[2].style.left === `${mmToPx(g.front.x)}px` && imgs[0].style.objectFit === 'cover')
+  ok('the cover prints as one page the size of the wrap, each picture on its part', // lengths as numbers: the DOM keeps 6 significant digits
+    Math.abs(parseFloat(page.style.width) - mmToPx(g.wrapWidthMm)) < 0.01 && imgs.length === 3 && Math.abs(parseFloat(imgs[2].style.left) - mmToPx(g.front.x)) < 0.01 && imgs[0].style.objectFit === 'cover')
   const whole = wrap.coverPage(g, { ...set, wrap: 'data:w', fit: 'fit' }, { wrap: 'data:w' })
   ok('a wrap picture is one, across it all', whole.querySelectorAll('img').length === 1 && whole.querySelector('img').style.objectFit === 'contain')
 
