@@ -216,9 +216,9 @@ fn build_level_meter(sink: DictationSink) -> Result<DictationLevelMeter, String>
     let worker = spawn_level_meter_worker(sink, level_rx, stop_flag.clone());
 
     let stream = match sample_format {
-        SampleFormat::F32 => build_level_input_stream::<f32>(&device, &config, level_tx),
-        SampleFormat::I16 => build_level_input_stream::<i16>(&device, &config, level_tx),
-        SampleFormat::U16 => build_level_input_stream::<u16>(&device, &config, level_tx),
+        SampleFormat::F32 => build_level_input_stream::<f32>(&device, config, level_tx),
+        SampleFormat::I16 => build_level_input_stream::<i16>(&device, config, level_tx),
+        SampleFormat::U16 => build_level_input_stream::<u16>(&device, config, level_tx),
         other => Err(format!("Unsupported sample format: {other:?}")),
     }?;
 
@@ -233,7 +233,7 @@ fn build_level_meter(sink: DictationSink) -> Result<DictationLevelMeter, String>
 
 fn build_level_input_stream<T>(
     device: &cpal::Device,
-    config: &cpal::StreamConfig,
+    config: cpal::StreamConfig,
     level_tx: mpsc::SyncSender<f32>,
 ) -> Result<Stream, String>
 where
