@@ -46,8 +46,10 @@ Add `perf.mjs ab <s1,s2,…> --base <git-ref> [--runs N] [--after 0,3000] [--pro
    scenario.
    - Re-planned with the user's sign-off (attempt 1): on the prod build at 4x, typing's
      p95 paint varies ~8% run to run, so it needs ~80 runs a side to see 5% (MDS 3.1 ms at
-     20 runs against a 1.6 ms limit). The default `--runs` is 80 and the 5% limit stands;
-     an `ab typing,project` gate takes ~45 min, ~90 with the rerun.
+     20 runs against a 1.6 ms limit). The 5% limit stands and the fix is runs: the
+     default `--runs` was 80, but 4 of 5 live null runs at 80 still had a typing MDS of
+     ~2.1 ms against ~1.7 ms, so it is 120. An `ab typing,project` gate takes ~70 min,
+     ~140 with the rerun.
 
 ## Contract
 - `tests/unit/perfstats.mjs`, a new suite in SUITES, checks the statistics offline on

@@ -9,7 +9,7 @@
  */
 
 /** Runs per side when `ab` isn't given --runs: typing's p95 paint needs about this many to see 5%. */
-export const DEFAULT_RUNS = 80
+export const DEFAULT_RUNS = 120
 
 /** A seeded uniform [0, 1) source (mulberry32). */
 export function rng(seed) {
