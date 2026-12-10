@@ -10,11 +10,13 @@ runs:
   steps:
     # A static ffmpeg with every encoder the capture uses (libx264, libvpx-vp9,
     # libaom-av1, libwebp), pinned to one dated build and checked against its sum.
+    # Pin a month-end build: BtbN deletes its daily builds after about two weeks
+    # but keeps each month's last one.
     - name: ffmpeg
       shell: bash
       env:
-        FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-22-13-06/ffmpeg-n8.1.3-23-g5c4f5744cd-linux64-gpl-8.1.tar.xz
-        FFMPEG_SHA256: 1aa0c5526768bf4db3e62cba954169e3e0be38327c9cbbb6c5675794df6c03df
+        FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n8.1.3-1018-g945159fc5b-linux64-gpl-8.1.tar.xz
+        FFMPEG_SHA256: 3bd3f0fbc19de29dc1ab395ca8539cd4f202d6a95be6a7ff7a8e2ddb966f92da
       run: |
         set -euo pipefail
         missing=""
