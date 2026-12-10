@@ -41,3 +41,4 @@ the [SIL Open Font License 1.1](https://openfontlicense.org/). They're bundled t
 | Component | Licence | Notes |
 |---|---|---|
 | [citeproc-js](https://github.com/Juris-M/citeproc-js), Copyright (c) 2009-2019 Frank Bennett | CPAL 1.0 or AGPL 3.0, at the recipient's choice. Inkblot uses it under CPAL 1.0. | Formats citations. Used unmodified. Changes to its files must be published under the CPAL. |
+| The [Citation Style Language](https://citationstyles.org/) styles and the en-US locale in `src/lib/references/csl-styles/`, from the [CSL styles](https://github.com/citation-style-language/styles) and [locales](https://github.com/citation-style-language/locales) repositories. Each style's authors and contributors are named in its `<info>` block. | CC BY-SA 3.0 | Define how each citation style looks. Bundled. Changed versions must keep the credits and be shared under CC BY-SA. |

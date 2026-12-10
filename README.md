@@ -1,7 +1,11 @@
 # Inkblot
 
 Inkblot is a local-first writing app for long-form work. Documents live as files on
-your disk; nothing is synced anywhere (see [PRIVACY.md](PRIVACY.md)).
+your disk, it works offline, and nothing leaves your device unless you choose (see
+[PRIVACY.md](PRIVACY.md)).
+
+**Free, forever.** Every feature is free, on every device, for everyone, and the code
+is open source. [PROMISE.md](PROMISE.md) says what that covers and why it holds.
 
 - **Three kinds of document:** prose, infinite canvases (JSON Canvas, compatible with
   Obsidian) and maps with places, routes and journeys on a story timeline. Any two can
@@ -117,7 +121,8 @@ Branch naming, commit messages and the pull request flow are in
 ## License
 
 Inkblot is open source under the [Apache License 2.0](LICENSE). Copyright 2026 Gavin
-Bowden and contributors (see [NOTICE](NOTICE)).
+Bowden and contributors (see [NOTICE](NOTICE)). [PROMISE.md](PROMISE.md) explains why
+it stays that way.
 
 The Inkblot name, the ib monogram, the wordmark and the app icon are trademarks and
 aren't covered by the licence. If you distribute a modified version, give it its own

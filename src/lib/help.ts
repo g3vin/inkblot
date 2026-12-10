@@ -52,6 +52,18 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Put away, a sidebar comes back while your pointer rests at that edge of the window, and goes again when you move off it.',
     ],
   },
+  {
+    id: 'app.promise',
+    section: 'Getting around',
+    title: 'Free and open source',
+    body: [
+      'Every feature in Inkblot is free, on every device, for everyone, and stays that way. There is nothing to upgrade to.',
+      'The code is open source under the Apache License 2.0, so anyone can read it, change it and build it.',
+      'Some things may cost money later: sync we run for you (syncing through a folder you already use stays free) and listings for professionals who want to offer their services. Writers never pay to write, to read or to be read.',
+      'Choose Read the Inkblot promise in the command palette (⌘K) for the full promise.',
+    ],
+    related: ['app.palette'],
+  },
 
   // ---------- Settings ----------
   {

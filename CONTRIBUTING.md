@@ -1,6 +1,7 @@
 # Contributing
 
 Inkblot is open source under the [Apache License 2.0](LICENSE). Thank you for helping.
+Every feature you add is free for everyone, forever; [PROMISE.md](PROMISE.md) says why.
 These are the working conventions for everyone who works on it.
 
 Before changing anything that crosses a boundary (chrome ↔ document surface,
@@ -40,6 +41,8 @@ Signed-off-by: Your Name <you@example.com>
 - **Code from elsewhere** must be under a licence compatible with Apache 2.0 (MIT,
   BSD, ISC, Apache 2.0, or the OFL for fonts). Keep its notice and say where it came
   from in the pull request. Nothing GPL, AGPL or under a "non-commercial" licence.
+  The one weak-copyleft exception, citeproc-js under the CPAL, is listed in
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); ask before adding another.
 - **Generated code** follows the same rule. You are responsible for its origin.
 - **The name and logo** aren't covered by the code licence. Forks and rebuilds follow
   [TRADEMARKS.md](TRADEMARKS.md).

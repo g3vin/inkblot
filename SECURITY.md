@@ -1,8 +1,9 @@
 # Security Policy
 
-Inkblot is a local-first app: your writing lives in files on your device, and there are
-no Inkblot accounts or servers. The things worth protecting are those files, your
-device, and the few network requests the app makes (see [PRIVACY.md](PRIVACY.md)).
+Inkblot is a local-first app: your writing lives in files on your device. Accounts and
+the servers behind them are optional, used only by features that connect you to other
+writers. The things worth protecting are your files, your device, your account, and
+the network requests the app makes (see [PRIVACY.md](PRIVACY.md)).
 
 ## Supported versions
 
@@ -22,7 +23,7 @@ Email **security@inkblotwriting.studio** with:
 
 - what the problem is and what an attacker could do with it;
 - the steps to reproduce it, ideally with a sample project or file;
-- the Inkblot version and your operating system (macOS, iPadOS or iOS, and its version);
+- the Inkblot version and your operating system (macOS, Windows, Linux, iOS, iPadOS or Android, and its version);
 - whether the problem is already public, or known to anyone else.
 
 What to expect:
@@ -51,7 +52,9 @@ In scope: anything in this repository, and the apps built from it. For example:
 - exported HTML, EPUB or PDF files that carry something harmful from the source;
 - model or resource downloads that could be swapped or tampered with;
 - your writing, notes, voice memos or clipboard history leaving the device in a way
-  [PRIVACY.md](PRIVACY.md) doesn't describe.
+  [PRIVACY.md](PRIVACY.md) doesn't describe;
+- someone reading or changing another person's account, profile, marketplace posts or
+  reviews, or reading shared work they weren't given.
 
 Out of scope:
 

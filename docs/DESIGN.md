@@ -85,6 +85,13 @@ capitalised like any other name.
 whimsical, nostalgic or themed. We never use paper textures, typewriter sound effects
 or coffee stains.
 
+**Stance.** Free and open, for everyone, on every device. Every feature is free
+forever, and writers never pay to write, to read or to be read
+([PROMISE.md](../PROMISE.md)). The interface shows this by having nothing to sell: no
+upgrade buttons, locked features, badges for paying or prompts to buy. When the brand
+talks about it, it says what Inkblot is for (writing belongs to everyone), not who it
+is against.
+
 **The mark.** The monogram "ib" in Literata ExtraBold (the editor's face), set tight,
 with the *i*'s dot replaced by an ink splash: a round blot with a few droplets flung up
 and to the right. The splash sits just above the stem, nudged a little left so it
@@ -1069,6 +1076,10 @@ Plain and warm. Write like a knowledgeable friend in the studio.
 - **Destructive confirmations** name the thing and the consequence: "Delete 'Chapter
   3'? It moves to the archive for 30 days."
 - No exclamation marks, no jokes in errors, no "Oops".
+- **Money words.** Never "upgrade", "pro", "premium", "unlock", "trial" or "plan", and
+  never a lock icon on a feature. A paid service is named by what it does ("Inkblot
+  Sync"), and its free alternative is offered beside it ("Sync with a folder you
+  already use").
 
 | Don't | Do |
 |---|---|

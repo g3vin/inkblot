@@ -31,6 +31,9 @@ Notable changes to Inkblot. The format follows
 - **A note's characters:** mark which characters a note is about from its card. They
   show as tags on the note, and follow a character when it's renamed or moved. The
   Notes panel can show just one character's notes.
+- **The Inkblot promise:** every feature is free, on every device, for everyone,
+  forever. PROMISE.md sets out what may ever cost money (hosted sync, directory
+  listings, institutional support) and what never will.
 
 ## [0.4.1] - 2026-10-24
 

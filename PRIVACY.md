@@ -1,6 +1,6 @@
 # Inkblot Privacy Policy
 
-Last updated: October 17, 2026
+Last updated: October 22, 2026
 
 Inkblot is a local-first writing application. This Privacy Policy explains what information Inkblot handles, where it is stored, and when information leaves your device, either because you use a feature that we run (such as your account and the marketplace) or a feature that contacts a third-party service.
 
@@ -13,7 +13,7 @@ For purposes of this policy, "Inkblot," "we," "us," and "our" refer to the devel
 - **Your writing stays on your device by default.** Inkblot works fully offline without an account. Documents, canvases, maps and projects are ordinary files in a folder you choose.
 - **Accounts are optional.** You only need one for your public profile, the marketplace, and sharing work with other Inkblot users. When you use those features, the information they need is sent to servers we operate (described below).
 - **Your work is never used to train AI.** We do not use your writing, reviews, or anything you post to train, fine-tune or evaluate any artificial intelligence model, and we do not let anyone else do so.
-- **We do not sell your personal information**, show ads, or use third-party analytics or tracking.
+- **We do not sell your personal information**, show ads, or use third-party analytics or tracking. The professional Directory, when it arrives, is a list you choose to open, never advertising shown to you (see "The Directory").
 - Some optional features contact third-party services, such as online maps, dictionary lookups, source lookups, embedded videos and music, publishing to other sites, and downloading on-device model files. Those services receive request information such as your IP address, and their own privacy policies apply.
 
 ## Our Commitment on AI
@@ -112,6 +112,24 @@ The people you share with receive a copy of what you send, and you cannot recall
 If you choose to publish a finished document, Inkblot sends it to the sites you pick: Archive of Our Own (AO3), WordPress, Ghost, Substack, GitHub Pages, or a folder or repository you choose.
 
 To do this, Inkblot uses the sign-in details or access tokens you provide for those sites. `[OWNER: confirm they are stored only on your device, in its secure storage, and never sent to us.]` Content you publish is governed by each site's own terms and privacy policy.
+
+## Inkblot Sync (planned)
+
+Inkblot Sync is an optional, paid service that will keep your projects in step across your devices. It is not available yet, and this section will be completed before it launches. Syncing through a folder you already use, such as iCloud Drive, OneDrive, Dropbox or Syncthing, does not involve us; that service's own policy applies.
+
+`[OWNER: before launch, describe what Sync stores (project files, version history), whether it is end-to-end encrypted, where it is stored, how long deleted files are kept, and who processes payments.]`
+
+Whatever Sync stores is covered by every promise in this policy: it is never used to train AI, never read except to deliver the service, and never sold.
+
+## The Directory (planned)
+
+The Directory will list editors, typesetters, cover artists, publishers and other professionals who pay a flat fee to be listed. It is a list you open when you want to hire help:
+
+- Listings are labelled as paid, and are never ranked by how much someone paid.
+- We never use your writing, your projects or your marketplace activity to choose which listings you see.
+- We do not tell a listed professional that you viewed their listing. If you contact one, what you send them is governed by their own terms.
+
+`[OWNER: before launch, describe what listing holders provide, how they pay, and how they are checked.]`
 
 ## Bug Reports and Update Notes
 
@@ -247,8 +265,8 @@ Inkblot does not:
 - Use third-party analytics or tracking.
 - Sell personal information.
 - Track your location.
-- Process payments inside the app. Coins cannot be bought.
-- Back up your documents to our servers. Only what you choose to share or post leaves your device.
+- Process payments inside the app. Coins cannot be bought. `[OWNER: revise when Inkblot Sync or Directory listings take payments, and name the payment processor.]`
+- Back up your documents to our servers. Only what you choose to share, post or (once it exists) sync with Inkblot Sync leaves your device.
 
 If these practices change, we will update this policy.
 
@@ -299,7 +317,9 @@ No method of storage or transmission is perfectly secure. Requests to third part
 
 ## Children's Privacy
 
-Inkblot is not directed to children under 13, and we do not knowingly collect personal information from children under 13. Accounts, the marketplace and sharing require you to be at least `[OWNER: minimum age, for example 13, or 16 in the EEA and UK]`.
+Anyone can use Inkblot without an account, whatever their age. Without an account, we collect nothing about you; your work stays on your device.
+
+Accounts, the marketplace and sharing require you to be at least 13, or at least 16 in the European Economic Area and the United Kingdom. We do not knowingly collect personal information from anyone below that age. If you are younger, you can still use every feature that doesn't need an account. `[OWNER: before launch, have this section and the optional features that contact third parties (such as bug reports and online maps) reviewed against COPPA (US), the UK Age Appropriate Design Code and GDPR Article 8.]`
 
 If you believe a child has created an account or provided personal information to us, contact us so we can review and delete it.
 
