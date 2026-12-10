@@ -31,7 +31,6 @@ use inkblot_core::pocket_tts::{
     self, read_safetensors, Bundle, EndOfSpeech, Noise, StateData, StateEntry, TextTokenizer,
 };
 use ort::memory::Allocator;
-use ort::session::builder::SessionBuilder;
 use ort::session::{Session, SessionInputValue};
 use ort::value::{DynValue, Tensor};
 use parking_lot::Mutex;
@@ -150,7 +149,7 @@ impl TextTokenizer for TokenizerAdapter<'_> {
 /// them, so those are allocated instead: there is nothing to copy in.
 fn tensor<T>(shape: Vec<usize>, values: Vec<T>) -> Result<DynValue, String>
 where
-    T: ort::tensor::PrimitiveTensorElementType + Clone + std::fmt::Debug + 'static,
+    T: ort::value::PrimitiveTensorElementType + Clone + std::fmt::Debug + 'static,
 {
     let value = if values.is_empty() {
         Tensor::<T>::new(&Allocator::default(), shape)
@@ -223,10 +222,12 @@ impl Loaded {
             .map_err(|e| format!("loading tokenizer.json: {e}"))?;
         let session = |file: &str| -> Result<Session, String> {
             let path = dir.join(file);
-            SessionBuilder::new()
-                .and_then(|b| b.with_intra_threads(INTRA_THREADS))
-                .and_then(|b| b.with_inter_threads(1))
-                .map_err(|e| format!("onnx session builder: {e}"))?
+            let threads = |e| format!("onnx session threads: {e}");
+            crate::onnx_session_builder()?
+                .with_intra_threads(INTRA_THREADS)
+                .map_err(threads)?
+                .with_inter_threads(1)
+                .map_err(threads)?
                 .commit_from_file(&path)
                 .map_err(|e| format!("loading {path:?}: {e}"))
         };
