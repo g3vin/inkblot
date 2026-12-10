@@ -72,7 +72,9 @@ function landingPrefs() {
 /** Open a sample project and one of its documents. */
 async function openChapter(page, name, project = PROJECT) {
   await openFromLanding(page, project)
-  await page.getByText(name, { exact: true }).first().click()
+  // The book view's rows carry the same titles; its pane stays mounted but inert while
+  // the file tree shows, so a plain first match can land on the hidden copy.
+  await page.getByText(name, { exact: true }).and(page.locator(':not([inert] *)')).first().click()
   await page.locator('.ProseMirror').first().waitFor()
   await page.waitForTimeout(1200)
 }
