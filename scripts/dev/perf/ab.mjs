@@ -14,7 +14,8 @@
  * catches a slowdown.
  *
  * Exits 0 (no regression), 1 (a regression that reproduced), 2 (no browser), 3 (a
- * primary's minimum detectable slowdown is over its limit: add --runs), 4 (bad usage).
+ * primary's minimum detectable slowdown is over its limit: add --runs), 4 (bad usage),
+ * 5 (a run failed twice in a row: the harness, not a verdict).
  */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -38,6 +39,19 @@ export const USAGE = `perf.mjs ab <scenario,…> --base <git-ref> [--runs N] [--
   Measured cost of one run on one side, --prod --throttle 4 (a pass is 2 × runs × the sum, plus
   ~1 min of builds; a rerun doubles it): load 5 s, project 4 s, docopen 6 s, typing 13 s,
   scroll 9 s, views 20 s, heap 22 s, idle 34 s. So typing,project at 80 runs is about 45 min.`
+
+/** One run on a fresh page, retried once: a page that never settles is the machine, not the code. */
+async function once(browser, name, env, side) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await SCENARIOS[name].once(browser, env)
+    } catch (error) {
+      for (const context of browser.contexts()) await context.close()
+      if (attempt === 2) throw Object.assign(error, { harness: `${name} failed twice on ${side}` })
+      console.error(`\n${name} failed on ${side}, retrying once: ${error.message.split('\n')[0]}`)
+    }
+  }
+}
 
 const fail = (message) => { console.error(`${message}\n\n${USAGE}`); return 4 }
 const time = (ms) => `${Math.floor(ms / 60000)}m${String(Math.round(ms / 1000) % 60).padStart(2, '0')}s`
@@ -105,7 +119,7 @@ export async function ab(args) {
         for (const name of names) {
           for (const after of afters) {
             for (const side of run % 2 ? ['head', 'base'] : ['base', 'head']) {
-              const { values } = await SCENARIOS[name].once(browser, { ...envs[side], after })
+              const { values } = await once(browser, name, { ...envs[side], after }, side)
               for (const member of family) {
                 if (member.name === name && member.after === after) (samples[side][member.key] ??= []).push(values[member.metric])
               }
@@ -145,6 +159,10 @@ export async function ab(args) {
     if (weak.length) { console.log(`\nUNDERPOWERED: ${weak.join(', ')} can't see a slowdown at the limit. Add --runs.`); return 3 }
     console.log('\nPASS: no primary is worse.')
     return 0
+  } catch (error) {
+    if (!error.harness) throw error
+    console.error(`\nHARNESS ERROR: ${error.harness}; no verdict.\n${error.message}`)
+    return 5
   } finally {
     await browser.close()
     for (const server of servers) server.stop()
