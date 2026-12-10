@@ -455,20 +455,14 @@ impl SafeTensor<'_> {
 
     pub fn f32s(&self) -> Result<Vec<f32>, String> {
         self.expect("F32", 4)?;
-        Ok(self
-            .data
-            .chunks_exact(4)
-            .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-            .collect())
+        let (words, _) = self.data.as_chunks::<4>();
+        Ok(words.iter().map(|b| f32::from_le_bytes(*b)).collect())
     }
 
     pub fn i64s(&self) -> Result<Vec<i64>, String> {
         self.expect("I64", 8)?;
-        Ok(self
-            .data
-            .chunks_exact(8)
-            .map(|b| i64::from_le_bytes(b.try_into().expect("chunks of 8")))
-            .collect())
+        let (words, _) = self.data.as_chunks::<8>();
+        Ok(words.iter().map(|b| i64::from_le_bytes(*b)).collect())
     }
 }
 

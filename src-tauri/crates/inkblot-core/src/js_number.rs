@@ -111,7 +111,7 @@ fn round_half_to_even(magnitude: f64, digits: &str, n: i32) -> Option<(String, i
 
     // The two candidates: the first k digits, and that value plus one.
     let low = &rounded[..k];
-    let picked = if low.as_bytes()[k - 1] % 2 == 0 {
+    let picked = if low.as_bytes()[k - 1].is_multiple_of(2) {
         low.to_string()
     } else {
         increment_digits(low)

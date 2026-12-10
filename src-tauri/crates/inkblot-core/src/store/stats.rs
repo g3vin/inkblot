@@ -156,7 +156,7 @@ impl StatsStore {
             .flat_map(|month| self.read_month::<T>(month))
             .filter(|record| {
                 let day = &local_iso(record.start(), record.utc_offset_minutes())[..10];
-                from_day.map_or(true, |from| day >= from) && to_day.map_or(true, |to| day <= to)
+                from_day.is_none_or(|from| day >= from) && to_day.is_none_or(|to| day <= to)
             })
             .collect()
     }
@@ -197,9 +197,9 @@ impl StatsStore {
             .filter(|month| {
                 from_month
                     .as_deref()
-                    .map_or(true, |from| month.as_str() >= from)
+                    .is_none_or(|from| month.as_str() >= from)
             })
-            .filter(|month| to_month.as_deref().map_or(true, |to| month.as_str() <= to))
+            .filter(|month| to_month.as_deref().is_none_or(|to| month.as_str() <= to))
             .collect()
     }
 
@@ -369,7 +369,7 @@ impl StatsStore {
                 |run| {
                     project
                         .as_ref()
-                        .map_or(true, |project| run.project.as_ref() == Some(project))
+                        .is_none_or(|project| run.project.as_ref() == Some(project))
                 },
                 scope.project.is_none(),
             )?;
@@ -416,7 +416,7 @@ impl StatsStore {
     ) -> Vec<TimerRun> {
         self.read_range::<TimerRun>(from_day, to_day)
             .into_iter()
-            .filter(|run| project.map_or(true, |project| run.project.as_deref() == Some(project)))
+            .filter(|run| project.is_none_or(|project| run.project.as_deref() == Some(project)))
             .collect()
     }
 
@@ -484,11 +484,11 @@ fn in_scope(session: &WritingSession, scope: &StatsScope) -> bool {
     scope
         .project
         .as_deref()
-        .map_or(true, |project| session.project == project)
+        .is_none_or(|project| session.project == project)
         && scope
             .doc_path
             .as_deref()
-            .map_or(true, |doc| session.doc_path == doc)
+            .is_none_or(|doc| session.doc_path == doc)
 }
 
 /// `YYYY-MM-DDTHH:MM:SS.sssZ` for the local wall clock at `millis` — the `Z` is a lie
