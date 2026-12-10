@@ -36,7 +36,10 @@ export async function requestNotificationPermission() {
   return ensurePermission()
 }
 
-/** Post a notification, if the writer has allowed them. `onClick` only works in a plain page. */
+/**
+ * Post a notification, if the writer has allowed them. `onClick` only works in a plain page.
+ * @public StatsRuntime calls this module's exports through the announcer it is handed.
+ */
 export async function notify(title, body, { onClick } = {}) {
   if (!(await ensurePermission())) return
   try {
@@ -107,11 +110,13 @@ export function playSound(name) {
 
 /* ---------------- what the stats announce ---------------- */
 
+/** @public Called through StatsRuntime's announcer, like `notify`. */
 export function announceTimer(announcement, { notify: shouldNotify, sound }) {
   if (sound && announcement.sound) playSound(announcement.sound)
   if (shouldNotify) notify(announcement.title, announcement.body)
 }
 
+/** @public Called through StatsRuntime's announcer, like `notify`. */
 export function celebrate(summary, streak, { sound }) {
   if (sound) playSound('hero')
   notify('Today’s goal is met', streak > 1 ? `${summary}. That’s ${streak} days in a row.` : `${summary}. Well written.`)

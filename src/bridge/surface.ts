@@ -40,7 +40,6 @@ import type {
   DictationLevelCommand,
   DictationTranscript,
   DocChanged,
-  Note,
   OpenDocumentCommand,
   PageLayoutCatalog,
   PageLayoutState,
@@ -617,5 +616,3 @@ export function createDocumentSurface({
     },
   }
 }
-
-export type { Note }

@@ -18,7 +18,7 @@ import { scrubHomeEverywhere } from './sanitize'
 
 export { buildReport, describeReport, type Report } from './snapshot'
 export {
-  deleteAllReports, expectReload, reportCounts, revealReport, takeNotices, type ReportCounts,
+  deleteAllReports, expectReload, reportCounts, revealReport, takeNotices,
 } from './native'
 
 const HEARTBEAT_MS = 15_000
