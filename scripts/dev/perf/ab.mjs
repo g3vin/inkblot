@@ -29,7 +29,7 @@ const ALPHA = 0.05
 
 export const USAGE = `perf.mjs ab <scenario,…> --base <git-ref> [--runs N] [--after 0,3000] [--prod] [--throttle 1|4]
                      [--inject-delay <ms>] [--slow-chunk <url-part>:<ms>] [--port N] [--json <file>]
-  --runs          runs per side (default 120: typing's p95 paint needs about that to see a 5% slowdown)
+  --runs          runs per side (default 160: typing's p95 paint needs about that to see a 5% slowdown)
   --after         ms to wait after the project opens, for scenarios that read env.after; each
                   value is its own set of primaries in the family
   --prod          compare production builds (vite build + vite preview) instead of the dev server
@@ -38,7 +38,7 @@ export const USAGE = `perf.mjs ab <scenario,…> --base <git-ref> [--runs N] [--
   --json          write every pass's samples and verdicts
   Measured cost of one run on one side, --prod --throttle 4 (a pass is 2 × runs × the sum, plus
   ~1 min of builds; a rerun doubles it): load 5 s, project 4 s, docopen 6 s, typing 13 s,
-  scroll 9 s, views 20 s, heap 22 s, idle 34 s. So typing,project at 120 runs is about 70 min.`
+  scroll 9 s, views 20 s, heap 22 s, idle 34 s. So typing,project at 160 runs is about 95 min.`
 
 /** One run on a fresh page, retried once: a page that never settles is the machine, not the code. */
 async function once(browser, name, env, side) {

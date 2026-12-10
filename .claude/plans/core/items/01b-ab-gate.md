@@ -48,8 +48,9 @@ Add `perf.mjs ab <s1,s2,…> --base <git-ref> [--runs N] [--after 0,3000] [--pro
      p95 paint varies ~8% run to run, so it needs ~80 runs a side to see 5% (MDS 3.1 ms at
      20 runs against a 1.6 ms limit). The 5% limit stands and the fix is runs: the
      default `--runs` was 80, but 4 of 5 live null runs at 80 still had a typing MDS of
-     ~2.1 ms against ~1.7 ms, so it is 120. An `ab typing,project` gate takes ~70 min,
-     ~140 with the rerun.
+     ~2.1 ms against ~1.7 ms, and 1 of 5 at 120. Resampling those 1,200 samples puts the
+     underpowered rate at 11-18% for 120 runs and 0 of 140 for 160, so it is 160. An
+     `ab typing,project` gate takes ~95 min, ~190 with the rerun.
 
 ## Contract
 - `tests/unit/perfstats.mjs`, a new suite in SUITES, checks the statistics offline on
