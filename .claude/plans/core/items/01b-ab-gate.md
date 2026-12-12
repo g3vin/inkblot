@@ -44,13 +44,20 @@ Add `perf.mjs ab <s1,s2,…> --base <git-ref> [--runs N] [--after 0,3000] [--pro
    - Neither touches source.
 7. **Time budget.** Each run prints an ETA, and the help text gives the measured cost per
    scenario.
-   - Re-planned with the user's sign-off (attempt 1): on the prod build at 4x, typing's
-     p95 paint varies ~8% run to run, so it needs ~80 runs a side to see 5% (MDS 3.1 ms at
-     20 runs against a 1.6 ms limit). The 5% limit stands and the fix is runs: the
-     default `--runs` was 80, but 4 of 5 live null runs at 80 still had a typing MDS of
-     ~2.1 ms against ~1.7 ms, and 1 of 5 at 120. Resampling those 1,200 samples puts the
-     underpowered rate at 11-18% for 120 runs and 0 of 140 for 160, so it is 160. An
-     `ab typing,project` gate takes ~95 min, ~190 with the rerun.
+   - Re-planned in attempt 1: on the prod build at 4x, typing's p95 paint varies ~8% run
+     to run, so it needs many runs a side to see 5% (MDS 3.1 ms at 20 runs against a
+     1.6 ms limit). The 5% limit stands and the fix is runs. The user approved a default
+     of 80. At 80, 4 of 5 live null runs still had a typing MDS of ~2.1 ms against
+     ~1.7 ms, and 1 of 5 did at 120. Resampling those 1,200 samples put the underpowered
+     rate at 11-18% for 120 runs and 0 of 140 for 160, so the implementer raised it to
+     160 while the user was away, and told them. An `ab typing,project` gate takes
+     ~95 min, ~190 with the rerun.
+8. **Symmetric sides.** The first evaluation found head ~1.4% faster than base on typing
+   across 10 null runs of the same commit (pooled paired difference -0.50 ± 0.15 ms),
+   which hid part of a real slowdown. Base had kept the first port, the first server
+   start and the worktree as the preview's cwd. Now a prod preview runs from this tree on
+   both sides (only `outDir` differs), and each pass swaps the ports and start order at
+   its halfway round.
 
 ## Contract
 - `tests/unit/perfstats.mjs`, a new suite in SUITES, checks the statistics offline on
@@ -67,6 +74,8 @@ Add `perf.mjs ab <s1,s2,…> --base <git-ref> [--runs N] [--after 0,3000] [--pro
 - In the browser:
   - Null: `perf.mjs ab typing,project --base HEAD --prod --throttle 4` exits 0 in 5 of 5
     runs. With the rerun protocol, the chance of a false failure in 5 is about 1%.
+  - No side bias: over those five null runs' pass-1 rounds, the pooled paired difference
+    (head minus base, round by round) of typing.paintP95 is within 2 standard errors of 0.
   - Power, live: `perf.mjs ab typing,project --base HEAD --prod --throttle 4 --inject-delay <2× the reported typing MDS>`
     exits 1 in 5 of 5 runs. At 2× the MDS, protocol power is ≥0.99, so 5 of 5 is
     expected about 95% of the time. The exact operating point is proven by the offline

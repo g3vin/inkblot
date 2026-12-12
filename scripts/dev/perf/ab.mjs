@@ -3,11 +3,11 @@
  * the core-health plan (.claude/plans/core/PLAN.md → "Regression rule").
  *
  * The base ref is checked out into a temporary git worktree (sharing this node_modules)
- * and both sides are served at once, base on --port and head on the next. Each round runs
- * every scenario once per side, alternating which side goes first. All primaries of all
- * listed scenarios form one family: a one-sided Mann-Whitney U each, Holm-corrected at
- * α = 0.05. A failing pass is rerun once in full, and the gate fails only if the same
- * metric is worse both times.
+ * and both sides are served at once, on --port and the next, trading ports halfway
+ * through each pass. Each round runs every scenario once per side, alternating which side
+ * goes first. All primaries of all listed scenarios form one family: a one-sided
+ * Mann-Whitney U each, Holm-corrected at α = 0.05. A failing pass is rerun once in full,
+ * and the gate fails only if the same metric is worse both times.
  *
  * The harness, its seed and (with --prod) the mock come from this tree and drive both
  * sides. The hooks (--inject-delay, --slow-chunk) apply to head only, to prove the gate
@@ -51,6 +51,15 @@ async function once(browser, name, env, side) {
       console.error(`\n${name} failed on ${side}, retrying once: ${error.message.split('\n')[0]}`)
     }
   }
+}
+
+/** Resolves once nothing answers at `url`, so its port can be bound again. */
+async function closed(url) {
+  for (let waited = 0; waited < 20000; waited += 250) {
+    try { await fetch(url) } catch { return }
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  throw new Error(`${url} still answers 20 s after its server was stopped`)
 }
 
 const fail = (message) => { console.error(`${message}\n\n${USAGE}`); return 4 }
@@ -105,17 +114,26 @@ export async function ab(args) {
       build(repo, path.join(dir, 'dist-head'))
     }
     const mock = prod ? fs.readFileSync(path.join(repo, 'scripts/dev/tauri-mock.js'), 'utf8') : undefined
-    const serve = async (cwd, at, side) => {
-      const server = await startDev(at, cwd, prod ? path.join(dir, `dist-${side}`) : undefined)
-      servers.push(server)
-      return { url: server.url, throttle, mock }
+    // A side that keeps one port, start slot and server cwd measured ~1.4% faster on
+    // typing in null runs. So a prod preview always runs from this tree (only outDir
+    // differs), and each pass swaps the ports and start order halfway through.
+    let envs
+    const serveBoth = async (swap) => {
+      for (const server of servers.splice(0)) { server.stop(); await closed(server.url) }
+      const started = {}
+      for (const [i, side] of (swap ? ['head', 'base'] : ['base', 'head']).entries()) {
+        const server = await startDev(port + i, prod || side === 'head' ? repo : tree, prod ? path.join(dir, `dist-${side}`) : undefined)
+        servers.push(server)
+        started[side] = { url: server.url, throttle, mock }
+      }
+      envs = { base: started.base, head: { ...started.head, injectDelay, slowChunk } }
     }
-    const envs = { base: await serve(tree, port, 'base'), head: { ...await serve(repo, port + 1, 'head'), injectDelay, slowChunk } }
 
     const pass = async (label) => {
       const samples = { base: {}, head: {} }
       const started = Date.now()
       for (let run = 0; run < runs; run += 1) {
+        if (run === 0 || run === Math.floor(runs / 2)) await serveBoth(run > 0)
         for (const name of names) {
           for (const after of afters) {
             for (const side of run % 2 ? ['head', 'base'] : ['base', 'head']) {
