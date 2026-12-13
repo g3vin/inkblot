@@ -53,9 +53,9 @@
     {
       "id": "01b",
       "file": "items/01b-ab-gate.md",
-      "status": "passed",
+      "status": "done",
       "attempts": 2,
-      "last_result": "no A/B gate → perf.mjs ab: null 5/5 exit 0, power (2x MDS delay) 5/5 exit 1, side bias -0.06 ± 0.17 ms (passed on 2nd evaluation, after symmetric sides); chore/perf-ab-gate 6b23038",
+      "last_result": "no A/B gate → perf.mjs ab: null 5/5 exit 0, power (2x MDS delay) 5/5 exit 1, side bias -0.06 ± 0.17 ms (passed on 2nd evaluation, after symmetric sides); merged 61cd160",
       "depends_on": [
         "01a"
       ]
