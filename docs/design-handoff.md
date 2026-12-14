@@ -88,11 +88,11 @@ browser, in both themes, use the run-app skill (`.claude/skills/run-app/SKILL.md
 screenshots to a scratch directory, never into the repo.
 
 For the design review (`docs/design-review/`), `capture.mjs` shoots every surface in
-`design-review/surfaces.json` in both themes at desktop and iPad sizes, and
+`design-review/surfaces.json` in all three themes at desktop and iPad sizes, and
 `compare.mjs` pixel-diffs two runs:
 
 ```bash
-npm i --no-save playwright-core pixelmatch pngjs
+npx playwright-core install chromium-headless-shell   # once
 node scripts/dev/capture.mjs --run head              # → design-review/out/head/
 node scripts/dev/compare.mjs control head            # what changed, and by how much
 node scripts/dev/measure.mjs --run head              # computed styles and behaviour of overlays

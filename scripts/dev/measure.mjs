@@ -4,7 +4,7 @@
  * the design review's audit (docs/design-review/audit.md). Screenshots show drift;
  * this says what exactly differs.
  *
- *   npm i --no-save playwright-core
+ *   npx playwright-core install chromium-headless-shell  # once
  *   npm run dev                                       # in another terminal
  *   node scripts/dev/measure.mjs                      # → design-review/out/<run>/measure.json
  *   node scripts/dev/measure.mjs --only 'sheet-*' --run control
@@ -20,7 +20,7 @@
  * - Elements: the PROBES below (panel headers, empty states, toolbars and capsules).
  *
  * Takes --only, --run, --variant and --jobs as capture.mjs does, and the same
- * environment (BASE_URL, CHROMIUM, PLAYWRIGHT_CORE).
+ * environment (BASE_URL, CHROMIUM).
  */
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -52,7 +52,6 @@ const PROBES = [
   { family: 'toolbar', surface: 'timer-capsule', kind: 'bar', selector: '.timer-capsule' },
   { family: 'toolbar', surface: 'editor-page-view', kind: 'bar', selector: '.floating-capsule', pick: 'all' },
   { family: 'toolbar', surface: 'editor-locked', kind: 'bar', selector: '.floating-capsule', pick: 'all' },
-  { family: 'toolbar', surface: 'editor-new-tab', kind: 'bar', selector: '.floating-capsule', pick: 'all' },
   { family: 'toolbar', surface: 'map-blank', kind: 'bar', selector: '.map-floating', pick: 'all' },
   { family: 'toolbar', surface: 'canvas-card', kind: 'bar', selector: '.canvas-toolbar', pick: 'all' },
 ]

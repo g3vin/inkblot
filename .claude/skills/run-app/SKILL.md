@@ -15,8 +15,8 @@ won't work here.
 2. Open one of these:
    - `http://localhost:5173/?mock` for the app (`src/main.jsx` loads the mock)
    - `http://localhost:5173/?design` for the showcase of every primitive (`src/dev/DesignShowcase.jsx`)
-3. Screenshot it headlessly. This needs `playwright-core`, which isn't a dependency, so
-   install it with `npm i --no-save playwright-core`:
+3. Screenshot it headlessly. The browser is a separate download, needed once:
+   `npx playwright-core install chromium-headless-shell`.
    ```
    node scripts/dev/screenshot.mjs <scratchpad>/app dark            # landing, editor, scrolled
    node scripts/dev/screenshot.mjs <scratchpad>/ds light --design   # the showcase

@@ -17,9 +17,9 @@
  *   · binding imposes the right number of sheets
  *   · a 300-page manuscript paginates in a pass short enough to run as you type
  *
- * Needs `playwright-core` and its WebKit build, which are not project dependencies:
+ * Needs Playwright's WebKit build, a separate download:
  *
- *   npm i --no-save playwright-core && npx playwright-core install webkit
+ *   npx playwright-core install webkit
  *
  * or, with a copy installed elsewhere, PLAYWRIGHT_CORE=/path/to/playwright-core/index.mjs.
  */
@@ -35,7 +35,7 @@ try {
   // project's node_modules.
   ({ webkit } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core'))
 } catch {
-  console.error('playwright-core is not installed. Run:\n  npm i --no-save playwright-core && npx playwright-core install webkit')
+  console.error('playwright-core is not installed. Run:\n  npm ci && npx playwright-core install webkit')
   process.exit(2)
 }
 

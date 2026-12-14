@@ -235,8 +235,8 @@ answers "typesetting?". Keep the two apart.
 - **Columns** are a single running column while editing; print, PDF and binding set
   them side by side. Live multi-column editing in WebKit was judged unreliable.
 
-`npm run test:layout` runs the real editor in WebKit (it needs `playwright-core` and
-its WebKit, which are not project dependencies; see `tests/layout/run.mjs`).
+`npm run test:layout` runs the real editor in WebKit (it needs Playwright's
+WebKit, a separate download; see `tests/layout/run.mjs`).
 
 ## Maps
 

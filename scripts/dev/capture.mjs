@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * capture.mjs — screenshot every surface in design-review/surfaces.json, in both themes
+ * capture.mjs — screenshot every surface in design-review/surfaces.json, in every theme
  * and at two sizes, for the design review (docs/design-review/). It grew out of
  * screenshot.mjs and runs the same way, against scripts/dev/tauri-mock.js.
  *
- *   npm i --no-save playwright-core
+ *   npx playwright-core install chromium-headless-shell  # once
  *   npm run dev                                         # in another terminal
  *   node scripts/dev/capture.mjs                        # every surface → design-review/out/<sha>/
  *   node scripts/dev/capture.mjs --run control          # name the run
@@ -17,10 +17,10 @@
  * manifest.json: the sha, the date, and what was captured or failed, and why.
  *
  * Options: --run <name>, --only <glob> (repeatable, or comma-separated), --variant
- * <family>:<id>, --themes light,dark, --viewports desktop,ipad, --jobs <n> (default 4),
+ * <family>:<id>, --themes light,dark,midnight, --viewports desktop,ipad, --jobs <n> (default 4),
  * --scale <n> (device pixels, default 1), --list. Environment: BASE_URL (default
  * http://localhost:5173), CHROMIUM (a Chromium binary, if Playwright's own is not
- * installed), PLAYWRIGHT_CORE (path to playwright-core's index.mjs).
+ * installed).
  *
  * To keep runs comparable it fixes the clock, seeds Math.random, asks for reduced motion,
  * hides the text caret and blocks every off-site request (a surface can answer one with
@@ -30,7 +30,7 @@
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { THEMES, VIEWPORTS, catalogue, cli, launch, pick, preparePage, repo, base } from './surfaces.mjs'
+import { THEMES, VIEWPORTS, catalogue, cli, colorScheme, launch, pick, preparePage, repo, base } from './surfaces.mjs'
 
 const { args, opt, opts } = cli()
 const globs = opts('only')
@@ -57,7 +57,7 @@ async function capture(surface, theme, viewport) {
   const name = `${surface.id}-${theme}-${viewport}`
   const context = await browser.newContext({
     ...VIEWPORTS[viewport],
-    colorScheme: theme,
+    colorScheme: colorScheme(theme),
     reducedMotion: 'reduce',
     deviceScaleFactor: Number(opt('scale', 1)),
   })
@@ -65,7 +65,7 @@ async function capture(surface, theme, viewport) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   try {
-    const run = await preparePage(page, surface, { variant })
+    const run = await preparePage(page, surface, { variant, theme })
     await run(surface.steps)
     await page.waitForTimeout(surface.settle ?? 600)
     const shot = surface.shot ?? {}

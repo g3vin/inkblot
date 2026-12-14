@@ -17,7 +17,7 @@ export async function loadPlaywright() {
   try {
     return await import(process.env.PLAYWRIGHT_CORE || 'playwright-core')
   } catch {
-    console.error('playwright-core is not installed. Run:\n  npm i --no-save playwright-core && npx playwright-core install webkit')
+    console.error('playwright-core is not installed. Run:\n  npm ci && npx playwright-core install webkit')
     process.exit(2)
   }
 }
