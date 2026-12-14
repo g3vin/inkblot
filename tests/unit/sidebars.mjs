@@ -70,6 +70,10 @@ ok('widened: it docks again, with nothing left hovering', side.pinned && !side.p
 
 await act(async () => side.togglePin())
 await resize(true)
+await act(async () => side.pin())
+ok('narrow: pinning an unpinned sidebar brings it up hovering, and leaves it unpinned',
+  side.peeked && saved()?.pinned === false)
+await act(async () => side.collapse())
 await act(async () => side.togglePin())
 await resize(false)
 ok('an unpinned sidebar brought up on a narrow window is hidden once the window widens',

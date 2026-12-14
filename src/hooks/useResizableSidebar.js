@@ -99,10 +99,10 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
     setPeeked(false)
   }, [narrow])
 
-  /** Dock it on the tray, or on a narrow window bring it up hovering. */
+  /** Dock it on the tray, or on a narrow window bring it up hovering, the pin as it was. */
   const pin = useCallback(() => {
     setGliding(false)
-    setPinned(true)
+    if (!narrow) setPinned(true)
     setPeeked(narrow)
   }, [narrow])
 
