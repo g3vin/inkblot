@@ -7,7 +7,7 @@
  * would. Built once; an item with nothing to act on does nothing.
  */
 import { documentSurface, latestBridgeEvent, shellBridge } from '../bridge'
-import { CITE_SOURCE_EVENT } from '../components/RightSidebar/references/citeEvent'
+import { requestCiteSource } from '../components/RightSidebar/references/citeEvent'
 import { CUSTOMIZE_TOOLBAR_EVENT } from '../components/toolbar/toolbarContext'
 import { CUSTOMIZE_INSPECTOR_EVENT } from '../hooks/contextMenu/toolbarMenu'
 
@@ -23,8 +23,7 @@ const event = (type, detail) => () => window.dispatchEvent(new CustomEvent(type,
 /** The References tab, its field focused: to add a source, or to cite one. */
 const openReferences = (cite) => () => {
   documentSurface.publishShowSidebarTab({ tab: 'references' })
-  // Once the tab has had a moment to mount.
-  setTimeout(event(CITE_SOURCE_EVENT, { cite }), 80)
+  requestCiteSource(cite)
 }
 
 async function items(api, list) {
