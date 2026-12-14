@@ -8,6 +8,11 @@
  * asking for it (`open`, a note clicked with the inspector hidden). The sidebar
  * component itself decides when a peek ends (see onAutoCollapse usage).
  *
+ * On a window narrower than NARROW_WINDOW a pinned sidebar is not docked: docked, the two
+ * leave the card and its toolbar too little room (an iPad upright). It hides, as if
+ * unpinned, and its button and command bring it up hovering instead. The pin itself
+ * is kept, so widening the window docks it again.
+ *
  * Dragging the resizer adjusts width within [min, max]; pulled past either, it gives
  * as a rubber band (stiffer for a mouse than a finger) and springs back when let go,
  * and caught as it springs back it is held where it is drawn. Dragging past the
@@ -25,6 +30,31 @@ import { SpringValue } from '../ui/useSpring.js'
 const COLLAPSE_THRESHOLD = 40
 /** How far past min or max the rubber band could ever stretch, in px. */
 const RESIZE_GIVE = 60
+
+/** Narrower than this, pinned sidebars hover rather than dock (docs/DESIGN.md §6). */
+const NARROW_WINDOW = '(max-width: 999px)'
+
+function useNarrowWindow() {
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(NARROW_WINDOW).matches))
+  useEffect(() => {
+    const query = window.matchMedia?.(NARROW_WINDOW)
+    if (!query) return undefined
+    const update = () => setNarrow(query.matches)
+    update()
+    query.addEventListener?.('change', update)
+    return () => query.removeEventListener?.('change', update)
+  }, [])
+  return narrow
+}
+
+/**
+ * The label of the button or command that toggles a sidebar (`noun`: 'sidebar' or
+ * 'inspector'), from what it would do: hide it, show it hovering, or dock it.
+ */
+export function sidebarToggleLabel(sidebar, noun) {
+  if (sidebar.held) return `Hide ${noun}`
+  return sidebar.narrow ? `Show ${noun}` : `Keep ${noun} open`
+}
 
 /** Where a sidebar's width and whether it is pinned are kept: inkblot.sidebar.left / right. */
 const sidebarKey = (side) => `inkblot.sidebar.${side}`
@@ -46,6 +76,10 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
   const [resizing, setResizing] = useState(false)
   const [pinned, setPinned] = useState(saved.pinned)
   const [peeked, setPeeked] = useState(false)
+  const narrow = useNarrowWindow()
+  const docked = pinned && !narrow
+  // Hovering belongs to the width it was brought up at: docked or hidden from then on.
+  useEffect(() => { setPeeked(false) }, [narrow])
   // Pinned from hidden, it glides in as it glides out; pinned from a peek it is
   // already on screen, so it settles onto the tray at once.
   const [gliding, setGliding] = useState(false)
@@ -58,19 +92,19 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
   // The width as drawn, which a hand that catches it mid-spring takes over from.
   const shownRef = useRef(saved.width)
 
-  /** Hide it: unpinned and not hovering. */
+  /** Hide it: unpinned and not hovering. On a narrow window only the hover goes. */
   const collapse = useCallback(() => {
     setGliding(false)
-    setPinned(false)
+    if (!narrow) setPinned(false)
     setPeeked(false)
-  }, [])
+  }, [narrow])
 
-  /** Dock it on the tray. */
+  /** Dock it on the tray, or on a narrow window bring it up hovering. */
   const pin = useCallback(() => {
     setGliding(false)
     setPinned(true)
-    setPeeked(false)
-  }, [])
+    setPeeked(narrow)
+  }, [narrow])
 
   /** Show it without changing the pin: a hidden sidebar hovers over the card. */
   const open = useCallback(() => {
@@ -96,12 +130,16 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
     }
   }, [stowed, pinned])
 
-  /** The card-corner button: docked ↔ hidden. */
+  /** The card-corner button: docked ↔ hidden; on a narrow window, hovering ↔ hidden. */
   const togglePin = useCallback(() => {
+    if (narrow) {
+      setPeeked(!peeked)
+      return
+    }
     setGliding(!pinned && !peeked)
     setPeeked(false)
     setPinned(!pinned)
-  }, [pinned, peeked])
+  }, [narrow, pinned, peeked])
 
   useEffect(() => {
     if (!resizing) return undefined
@@ -182,7 +220,7 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
 
   // Hovering within 4px of the window edge peeks a hidden sidebar open over the card.
   useEffect(() => {
-    if (pinned || peeked) return undefined
+    if (docked || peeked) return undefined
     const onEdgeHover = (e) => {
       if (draggingRef.current) return
       const nearEdge = side === 'left' ? e.clientX <= 4 : e.clientX >= window.innerWidth - 4
@@ -190,7 +228,7 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
     }
     window.addEventListener('mousemove', onEdgeHover)
     return () => window.removeEventListener('mousemove', onEdgeHover)
-  }, [pinned, peeked, side])
+  }, [docked, peeked, side])
 
   // Kept once a drag ends or the pin changes, not on every pixel of a drag.
   useEffect(() => {
@@ -212,14 +250,19 @@ export function useResizableSidebar(initial, min, max, side = 'left') {
       draggingRef.current = true
       setResizing(true)
     },
-    pinned,
+    /** Docked on the tray: pinned, on a window wide enough. */
+    pinned: docked,
+    /** The window is narrower than NARROW_WINDOW: a pinned sidebar hovers instead. */
+    narrow,
+    /** What its button turns off: docked, or on a narrow window, hovering. */
+    held: narrow ? peeked : docked,
     /** Docking from hidden: the layout lets it glide onto the tray. */
-    gliding: pinned && gliding,
+    gliding: docked && gliding,
     /** Hovering over the card (hidden, but peeked). */
-    peeked: !pinned && peeked,
+    peeked: !docked && peeked,
     /** On screen at all: docked or hovering. */
-    shown: pinned || peeked,
-    collapsed: !pinned && !peeked,
+    shown: docked || peeked,
+    collapsed: !docked && !peeked,
     pin,
     open,
     togglePin,

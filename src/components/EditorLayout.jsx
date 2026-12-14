@@ -30,7 +30,7 @@ import { importFountainScript } from '../script/importScript'
 import LeftSidebar from './LeftSidebar'
 import RightSidebar from './RightSidebar/RightSidebar'
 import FindBar from './FindBar'
-import { useResizableSidebar } from '../hooks/useResizableSidebar'
+import { sidebarToggleLabel, useResizableSidebar } from '../hooks/useResizableSidebar'
 import { useEditorContextMenu } from '../hooks/useEditorContextMenu'
 import { isCanvasDoc, isMapDoc, isTextDoc, isTimelineDoc } from '../lib/docKind'
 import { CanvasToolbarSlotContext, NATIVE_CANVAS_TOOLBAR } from '../canvas/canvasToolbarSlot'
@@ -123,6 +123,13 @@ export default function EditorLayout(props) {
   // the writer last saw it and opens on the card it will have.
   const sidebarsRef = useRef({ left, right })
   useLayoutEffect(() => { sidebarsRef.current = { left, right } })
+  // On a narrow window the file tree hovers over the page: choosing a document puts it
+  // away, since the page is what was asked for.
+  const shownDoc = activeDoc || currentDoc
+  useEffect(() => {
+    const { left: leftSide } = sidebarsRef.current
+    if (leftSide.narrow && leftSide.peeked) leftSide.collapse()
+  }, [shownDoc])
   useLayoutEffect(() => {
     const { left: leftSide, right: rightSide } = sidebarsRef.current
     if (focusMode === 'open') {
@@ -305,8 +312,8 @@ export default function EditorLayout(props) {
       { id: 'writing.fold-hidden', section: 'Writing', title: 'Fold all hidden text', icon: 'hide', keywords: ['collapse', 'conceal', 'hidden'], when: () => activeIsText, run: () => getLiveEditor(props.activeEditor)?.commands.setAllHiddenOpen(false) },
       { id: 'writing.bubble-paragraph', section: 'Writing', title: 'Bubble this paragraph', icon: 'chats', keywords: ['rearrange', 'reorder', 'sentences'], when: () => activeIsText && !bubbling && Boolean(paragraphForBubble(getLiveEditor(props.activeEditor))), run: () => bubbles.openParagraph(getLiveEditor(props.activeEditor)) },
       { id: 'view.focus-mode', section: 'View', title: focusModeOpen ? 'Leave focus mode' : 'Enter focus mode', icon: 'crosshair', keywords: ['distraction free', 'zen', 'full screen'], when: () => activeIsText, run: () => setFocusModeOpen((open) => !open) },
-      { id: 'view.sidebar', section: 'View', title: left.pinned ? 'Hide sidebar' : 'Show sidebar', icon: 'sidebar', keywords: ['files', 'file tree', 'left panel', 'pin', 'unpin'], run: left.togglePin },
-      { id: 'view.inspector', section: 'View', title: right.pinned ? 'Hide inspector' : 'Show inspector', icon: 'sidebar', keywords: ['right panel', 'panels', 'pin', 'unpin'], run: right.togglePin },
+      { id: 'view.sidebar', section: 'View', title: left.held ? 'Hide sidebar' : 'Show sidebar', icon: 'sidebar', keywords: ['files', 'file tree', 'left panel', 'pin', 'unpin'], run: left.togglePin },
+      { id: 'view.inspector', section: 'View', title: right.held ? 'Hide inspector' : 'Show inspector', icon: 'sidebar', keywords: ['right panel', 'panels', 'pin', 'unpin'], run: right.togglePin },
       { id: 'view.split.right', section: 'View', title: 'Split right', icon: 'split-columns', keywords: ['side by side', 'two documents'], when: () => split !== 'editor', run: () => send('openInSplit', { orientation: 'columns' }) },
       { id: 'view.split.down', section: 'View', title: 'Split down', icon: 'split-rows', keywords: ['above and below', 'two documents'], when: () => split !== 'editor', run: () => send('openInSplit', { orientation: 'rows' }) },
       { id: 'view.split.toggle', section: 'View', title: split === 'editor' ? 'Close split view' : 'Split view', icon: 'split-columns', keys: 'Mod+\\', keywords: ['side by side', 'two documents'], run: () => (split === 'editor' ? send('closeSplit') : send('openInSplit', { orientation: 'columns' })) },
@@ -459,10 +466,12 @@ export default function EditorLayout(props) {
   }, [isFullscreenChrome, leftShowing, left.pinned])
   useEffect(() => () => placeTrafficLights({ visible: true }), [])
 
+  const leftToggleLabel = sidebarToggleLabel(left, 'sidebar')
+  const rightToggleLabel = sidebarToggleLabel(right, 'inspector')
   const focusSidebars = useMemo(() => ({
-    left: { pinned: left.pinned, togglePin: left.togglePin },
-    right: { pinned: right.pinned, togglePin: right.togglePin },
-  }), [left.pinned, left.togglePin, right.pinned, right.togglePin])
+    left: { label: leftToggleLabel, togglePin: left.togglePin },
+    right: { label: rightToggleLabel, togglePin: right.togglePin },
+  }), [leftToggleLabel, left.togglePin, rightToggleLabel, right.togglePin])
 
   // The card's top-left holds only its pin button: the traffic lights go with the left
   // sidebar and never sit over the card.
@@ -527,7 +536,7 @@ export default function EditorLayout(props) {
             <div className="titlebar-toggle is-left">
               <IconButton
                 icon="sidebar"
-                label={left.pinned ? 'Hide sidebar' : 'Keep sidebar open'}
+                label={leftToggleLabel}
                 onClick={left.togglePin}
               />
             </div>
@@ -535,7 +544,7 @@ export default function EditorLayout(props) {
               <IconButton
                 icon="sidebar"
                 className="is-mirrored"
-                label={right.pinned ? 'Hide inspector' : 'Keep inspector open'}
+                label={rightToggleLabel}
                 onClick={right.togglePin}
               />
             </div>
