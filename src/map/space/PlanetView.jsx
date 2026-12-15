@@ -303,6 +303,13 @@ export default function PlanetView({ view, map, space, day, selection, projectNa
     const state = stateRef.current
     if (!state) return undefined
     let cancelled = false
+    // data-surface="drawn" once the final ground is on the globe, so a script can
+    // wait for it: the worker's timing is not the page's.
+    const container = containerRef.current
+    delete container?.dataset.surface
+    const drawn = () => {
+      if (!cancelled && container) container.dataset.surface = 'drawn'
+    }
     const parts = []
     const group = new Group()
     state.world.add(group)
@@ -321,6 +328,7 @@ export default function PlanetView({ view, map, space, day, selection, projectNa
       group.add(star.object)
       parts.push(star)
       state.star = star
+      drawn()
     } else {
       state.star = null
       const material = new MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.95, metalness: 0 })
@@ -365,6 +373,7 @@ export default function PlanetView({ view, map, space, day, selection, projectNa
             texture.colorSpace = SRGBColorSpace
             texture.anisotropy = Math.min(8, state.stage.renderer.capabilities.getMaxAnisotropy())
             apply(texture, null)
+            drawn()
           })
         })
       } else {
@@ -388,6 +397,7 @@ export default function PlanetView({ view, map, space, day, selection, projectNa
             // The draft gives way to the full surface.
             for (const old of previous) if (old) old.dispose()
           }
+          drawn()
         }
         draw().catch((error) => console.error('[map] the surface could not be drawn:', error))
       }

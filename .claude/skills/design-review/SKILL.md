@@ -61,10 +61,9 @@ writing down, per feature, what its signature is.
 
 1. Create a branch `design/review-setup`.
 2. Build **`scripts/dev/capture.mjs`** by generalising `scripts/dev/screenshot.mjs`.
-   Keep using `tauri-mock.js` and playwright-core (`npm i --no-save playwright-core
-   pixelmatch pngjs`; in cloud containers Chromium is at
+   Keep using `tauri-mock.js` and playwright-core (a dev dependency; in cloud containers Chromium is at
    `/opt/pw-browsers/chromium-*/chrome-linux/chrome`). It reads a surface catalogue
-   and, for each surface × theme (light, dark) × viewport (1400×900 desktop, 820×1180
+   and, for each surface × theme (light, dark, midnight) × viewport (1400×900 desktop, 820×1180
    iPad), writes `design-review/out/<run>/<surface>-<theme>-<viewport>.png`. It takes
    `--only <glob>` and `--variant <family>:<id>`.
 3. Write **`design-review/surfaces.json`**: every surface a writer can see, each with

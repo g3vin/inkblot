@@ -2,7 +2,7 @@
 /**
  * screenshot.mjs — look at the real app (or the ?design showcase) in a headless browser.
  *
- *   npm i --no-save playwright-core
+ *   npx playwright-core install chromium-headless-shell  # once
  *   npm run dev                                   # in another terminal
  *   node scripts/dev/screenshot.mjs out/app dark              # welcome window → editor
  *   node scripts/dev/screenshot.mjs out/ds light --design     # the showcase

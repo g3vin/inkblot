@@ -9,27 +9,32 @@ logged in [decisions.md](decisions.md); the audit is [audit.md](audit.md).
 
 | | |
 | --- | --- |
-| **Control sha** | `e34d3dd` (head of `feat/maps-3d`) |
-| **Captured** | 2026-10-20 |
-| **Surfaces** | 89 in [`design-review/surfaces.json`](../../design-review/surfaces.json) |
-| **Screenshots** | 348 (light and dark × desktop 1400×900 and iPad 820×1180), 0 failed |
-| **Native menus** | 9, saved as JSON item lists |
-| **Measurements** | `measure.json`: 27 overlays, 41 element probes |
-| **Tooling** | `design/review-setup`: `scripts/dev/capture.mjs`, `measure.mjs`, `compare.mjs`, `surfaces.mjs`, `tauri-mock.js` |
+| **Control sha** | The merge of `chore/capture-tooling` into `main` (captured at `b40eaf8`, its head; its only `src/` change marks the globe once its surface is drawn) |
+| **Captured** | 2026-12-14 |
+| **Surfaces** | 94 in [`design-review/surfaces.json`](../../design-review/surfaces.json) |
+| **Screenshots** | 543 (light, dark and midnight × desktop 1400×900 and iPad 820×1180), 0 failed |
+| **Repeatable** | Two captures of the same sha, `compare.mjs control4 control5 --strict`: 543 of 543 identical. Each screenshot waits for running pop-up animations to finish, so a busy machine can't catch one mid-animation |
+| **Menus** | 15 menu surfaces: 12 native ones saved as JSON item lists, 3 in-page ones screenshotted |
+| **Measurements** | `measure.json`: 27 overlays, 40 element probes, 0 failed (the probe of the new tab's floating capsule went with the capsule) |
+| **Tooling** | `scripts/dev/capture.mjs`, `measure.mjs`, `compare.mjs`, `surfaces.mjs`, `tauri-mock.js`; `playwright-core` (1.64.1, the version of CI's Playwright image), `pixelmatch` and `pngjs` are dev dependencies |
 
-The control is `feat/maps-3d` rather than `main`. `origin/main` (`abcd3e9`) is 40
-commits behind it, missing the docked panels on the card, Inlay, the sidebar and
-inspector rework, the toolbar's More, and 3D maps. Reviewing it would have audited a UI
-that is already gone. The design lead chose this on 2026-10-20. Once `feat/maps-3d` is
-merged, its merge sha becomes the control: recapture, run
-`compare.mjs control <new> --strict` (it should be identical), and update this table.
+Rounds 01 to 03b merged on 2026-10-23, so the control is `main` again. Before this
+capture, 10 surfaces no longer opened, because the UI had moved on since the October
+control: the toolbar's » became pages (2026-10-30), the landing page became piles of
+paper, tabs were removed, and colour choices became the ink wheel. Their steps now do
+what a writer does today (`toolbarPage` turns the toolbar to the page holding a button;
+the New tab surface shows New document's draft), and `toolbar-read-aloud-clicked` is
+retired: it guarded a pop-up opened from », which no longer exists. The iPad captures
+also found the toolbar unusable at 820px with both sidebars docked; `fix/toolbar-narrow`
+makes sidebars hover below 1000px (DESIGN.md §6), and a `reveal` step brings a hidden
+sidebar up before a surface acts in it.
 
 Screenshots and measurements aren't committed (`design-review/out/` is ignored).
 Rebuild them from the sha:
 
 ```bash
-git checkout e34d3dd -- src            # or a worktree at the control sha
-npm i --no-save playwright-core pixelmatch pngjs
+npm ci
+npx playwright-core install chromium-headless-shell   # once
 npm run dev &
 node scripts/dev/capture.mjs --run control
 node scripts/dev/measure.mjs --run control
@@ -37,9 +42,12 @@ node scripts/dev/measure.mjs --run control
 
 A run fixes the clock, seeds `Math.random` (maps draw their stars and galaxies from
 it), asks for reduced motion, hides the caret and blocks off-site requests. Every
-surface × theme × viewport starts from a fresh page. Two captures of the map, canvas and
-Book surfaces came out identical except for 12 pixels of WebGL antialiasing on the Earth
-globe, which is why `compare.mjs` has a `--noise` floor (0.005% by default).
+surface × theme × viewport starts from a fresh page. Midnight is a stored choice over
+the dark colour scheme, so a midnight page is seeded with that preference. WebGL views
+can antialias a few pixels differently between runs, which is why `compare.mjs` has a
+`--noise` floor (0.005% by default). Run captures on a quiet machine: under heavy load
+(another session's perf runs, or the Mac sleeping) steps time out, and a timed-out step
+reads as a failure.
 
 ## Coverage
 
@@ -49,23 +57,25 @@ them):
 - **modal** (18): New project, Customize toolbar, Customize inspector layout, Rename a
   Book part, Folder types, Page setup, Author details, the eight Settings panes, Help
   (and Help filtered to nothing) and Export map.
-- **editor** (14): text, scrolled, a selection, a new document, a new tab, split, focus
-  mode, page view, both sidebars hidden, screenplay, locked, conversation tile, bubble
-  paragraph, and renaming in the tree.
-- **menu** (12): three in-page `Menu`s are screenshotted (More table tools, More typeset
-  options, Work on). The nine native ones are saved as JSON: New project options, the
+- **menu** (15): three in-page `Menu`s are screenshotted (More table tools, More typeset
+  options, Work on). The twelve native ones are saved as JSON: New project options, the
   project, document, editor, toolbar and inspector-header right-click menus, New…,
-  Alignment and Typeset Insert.
+  Alignment, Typeset Insert, Export (Print & export), the Typeset toolbar's Export and
+  the map toolbar's Zoom.
+- **editor** (14): text, scrolled, a selection, a new document, a new document's draft,
+  split, focus mode, page view, both sidebars hidden, screenplay, locked, conversation
+  tile, bubble paragraph, and renaming in the tree.
 - **panel** (10): Files, Book, the inspector tabs (Clipboard, Notes, Timeline,
   References, History, Stats), History in the Typeset layout, and References opened by
   Insert citation. The Workbench is the default tab, so it shows in the editor shots.
-- **popover** (9): More toolbar items, Table cell fill, Read aloud options, the sidebar
-  search, project search, the footnote editor, Print options, Go to page and the canvas
-  card colour.
+- **popover** (9): Table cell fill and the canvas card colour (both the ink wheel), Read
+  aloud options, the footnote editor, the sidebar search, project search, Print options,
+  Go to page and the e-book Reader options.
 - **map** (6): the setup chooser, a blank sheet, the Earth, a planet, a star system and a
   galaxy.
+- **toolbar** (5): the find bar, find with replace, the table toolbar, the toolbar
+  turned to its second page, and the timer capsule.
 - **print** (4): Typeset, Print & export, the e-book preview and spreads.
-- **toolbar** (3): the find bar, the table toolbar and the timer capsule.
 - **empty-state** (3): a project with no documents, no document chosen, and the palette
   with no results. Panels' own empty states are in their panel shots.
 - **card** (2), **palette** (2), **canvas** (2), **confirmation** (1, Remove from the
@@ -87,9 +97,10 @@ These are listed in `surfaces.json` → `unreachable`. In short:
 - **Gestures and drags**: trackpad panel swiping, drag ghosts and the traffic lights.
 
 The iPad viewport renders with an iPad user agent and touch, so `data-platform="ios"`
-and its glass are on. Four surfaces are desktop only, because at 820px their button
-sits behind »: the toolbar right-click menu, Spreads, Typeset Insert and the canvas card
-colour.
+and its glass are on, and both sidebars hover rather than dock. Seven surfaces are
+desktop only: the toolbar right-click menu, Spreads, Typeset Insert, the Typeset
+toolbar's Export, the map's Zoom and the canvas card colour (their buttons don't fit the
+narrow toolbar), and Both sidebars hidden (at 820px that is the editor surface itself).
 
 ## Audit
 
@@ -110,12 +121,14 @@ by the design lead on 2026-10-20:
 
 | Round | Family | State |
 | --- | --- | --- |
-| [01](rounds/01-modals.md) | Modals: shell and behaviour | Applied on `design/round-01-modals` (1B, 2C, 3C, 4C, 5B, 6C); [PR #79](https://github.com/g3vin/inkblot/pull/79) open, waiting to merge |
-| [02](rounds/02-popups.md) | Pop-ups: shell and behaviour | Applied on `design/round-02-popups` (1B, 2C, 3C, 4C, 5C); [PR #80](https://github.com/g3vin/inkblot/pull/80) open, stacked on #79 |
-| [02b](rounds/02b-menus.md) | Pop-ups: menus (native vs in-page, », a pop-up from a pop-up, the command palette) | Applied on `design/round-02b-menus` (1B, 2B, 3D, 4B); [PR #84](https://github.com/g3vin/inkblot/pull/84) open, stacked on #80 |
-| [03](rounds/03-toolbars.md) | Toolbars and capsules (the timeline's tools, the card toolbar's buttons, capsules, the find bar) | Applied on `design/round-03-toolbars` (1B, 2B, 3B, 4C); [PR #86](https://github.com/g3vin/inkblot/pull/86) open, stacked on #84 |
-| [03b](rounds/03b-dynamic-toolbar.md) | The dynamic toolbar: a toolbar button's pop-up opens in the toolbar, as find does; the » glyph. Asked for by the design lead on 2026-10-22. Reopens 02b.2 (» as a list) and 02b.3 (a pop-up opened inside a pop-up) | Applied on `design/round-03b-dynamic-toolbar` (1C, 2D, 3B, 4B); [PR #115](https://github.com/g3vin/inkblot/pull/115) open, stacked on #86 |
+| [01](rounds/01-modals.md) | Modals: shell and behaviour | Merged 2026-10-23 ([PR #79](https://github.com/g3vin/inkblot/pull/79), `7a04be2`): 1B, 2C, 3C, 4C, 5B, 6C |
+| [02](rounds/02-popups.md) | Pop-ups: shell and behaviour | Merged 2026-10-23 ([PR #80](https://github.com/g3vin/inkblot/pull/80), `02d4a2d`): 1B, 2C, 3C, 4C, 5C |
+| [02b](rounds/02b-menus.md) | Pop-ups: menus (native vs in-page, », a pop-up from a pop-up, the command palette) | Merged 2026-10-23 ([PR #84](https://github.com/g3vin/inkblot/pull/84), `581cf0c`): 1B, 2B, 3D, 4B |
+| [03](rounds/03-toolbars.md) | Toolbars and capsules (the timeline's tools, the card toolbar's buttons, capsules, the find bar) | Merged 2026-10-23 ([PR #86](https://github.com/g3vin/inkblot/pull/86), `b6b2ca5`): 1B, 2B, 3B, 4C |
+| [03b](rounds/03b-dynamic-toolbar.md) | The dynamic toolbar: a toolbar button's pop-up opens in the toolbar, as find does; the » glyph. Asked for by the design lead on 2026-10-22. Reopens 02b.2 (» as a list) and 02b.3 (a pop-up opened inside a pop-up) | Merged 2026-10-23 ([PR #115](https://github.com/g3vin/inkblot/pull/115), `3569189`): 1C, 2D, 3B, 4B. The » itself later became toolbar pages (2026-10-30) |
 
 The design lead confirmed the order above on 2026-10-20.
 
-**Next step:** review and merge round 01's PR, then round 02's (it's stacked on 01). Each merge sha becomes the control in turn: recapture and update this file. Then round 02b's (stacked on 02). Then round 03's (stacked on 02b). Then round 03b's (stacked on 03). After that, round 04: panels.
+**Next step:** round 04, panels (with the map and timeline's in-card inspector), from
+this control. It is the quality program's front 2 (`.claude/plans/program/`), which
+starts in Wave 2.

@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
 
 export const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const base = process.env.BASE_URL || 'http://localhost:5173'
@@ -19,7 +20,9 @@ export const VIEWPORTS = {
     userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
   },
 }
-export const THEMES = ['light', 'dark']
+export const THEMES = ['light', 'dark', 'midnight']
+/** What the OS reports under a theme. Midnight is never the OS's: it is a stored choice over dark. */
+export const colorScheme = (theme) => (theme === 'light' ? 'light' : 'dark')
 const FIXED_TIME = new Date('2026-10-01T10:00:00')
 const mock = fs.readFileSync(path.join(repo, 'scripts/dev/tauri-mock.js'), 'utf8')
 
@@ -39,17 +42,22 @@ export function pick(globs) {
   return catalogue.surfaces.filter((s) => !res.length || res.some((re) => re.test(s.id)))
 }
 
-export async function launch() {
-  const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core')
+export function launch() {
   return chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
 }
+
+const withPreference = (seed, key, value) => ({
+  ...seed,
+  prefs: { ...seed?.prefs, app: { ...seed?.prefs?.app, [key]: value } },
+})
 
 /**
  * Get a fresh page ready for a surface: the fixed clock, seeded random numbers,
  * off-site requests blocked (unless the surface answers them with a fixture, `routes`),
- * its `seed`, the Tauri mock, and no blinking caret. `variant` opens the app with ?variant=….
+ * its `seed`, the Tauri mock, and no blinking caret. `variant` opens the app with
+ * ?variant=…; `theme` is one of THEMES (the page's context sets its `colorScheme`).
  */
-export async function preparePage(page, surface, { variant } = {}) {
+export async function preparePage(page, surface, { variant, theme } = {}) {
   await page.clock.setFixedTime(FIXED_TIME)
   await page.route((url) => !url.href.startsWith(base) && !url.protocol.startsWith('data') && !url.protocol.startsWith('blob'), (route) => route.abort())
   for (const [glob, body] of Object.entries(surface.routes ?? {})) {
@@ -65,7 +73,8 @@ export async function preparePage(page, surface, { variant } = {}) {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296
     }
   })
-  if (surface.seed) await page.addInitScript((seed) => { window.__ibMockSeed = seed }, surface.seed)
+  const seed = theme === 'midnight' ? withPreference(surface.seed, 'inkblot-theme', theme) : surface.seed
+  if (seed) await page.addInitScript((value) => { window.__ibMockSeed = value }, seed)
   await page.addInitScript({ content: mock })
   await page.addInitScript(() => {
     addEventListener('DOMContentLoaded', () => {
@@ -97,6 +106,17 @@ async function step(page, s, appUrl) {
   if (s.reveal) {
     const toggle = loc(`.titlebar-toggle.is-${s.reveal} button`)
     if ((await toggle.getAttribute('aria-label', { timeout: 5000 }))?.startsWith('Show')) await toggle.click({ timeout: 5000 })
+    return
+  }
+  // A toolbar button on a later page: the dots turned until its page shows, as a writer would.
+  if (s.toolbarPage) {
+    const here = () => page.locator(`.tb-page[data-current] ${s.toolbarPage}`).count()
+    const dots = page.locator('.tb-page-dot')
+    for (let i = 0, n = await dots.count(); !(await here()) && i < n; i++) {
+      await dots.nth(i).click({ timeout: 5000 })
+      await page.waitForTimeout(300)
+    }
+    if (!(await here())) throw new Error(`no toolbar page holds ${s.toolbarPage}`)
     return
   }
   if (s.click) return loc(s.click).click({ timeout: 5000, force: Boolean(s.force) })

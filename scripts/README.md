@@ -16,7 +16,7 @@ Each script's header says how to run it. This is the index.
 | `claude/tidy.mjs` | the bookkeeping behind the `tidy` skill (the diff since the last tidy), and the Stop hook that asks for it |
 | `dev/tauri-mock.js` | the in-browser stand-in for the desktop shell (`/?mock`) |
 | `dev/screenshot.mjs` | headless screenshots of the app or the `?design` showcase |
-| `dev/capture.mjs` | screenshots every surface in `design-review/surfaces.json`, both themes, two sizes |
+| `dev/capture.mjs` | screenshots every surface in `design-review/surfaces.json`, every theme, two sizes |
 | `dev/compare.mjs` | pixel-diffs two capture runs |
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
 | `dev/fixtures/generate.mjs` | `npm run fixtures -- <name> [--out <dir>]`: the seeded test projects (`scale`, a million words; `scripts`; `kinds`), also `/?mock&fixture=<name>` |

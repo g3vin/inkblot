@@ -3,7 +3,6 @@
  * compare.mjs — pixel-diff two capture runs (scripts/dev/capture.mjs) for the design
  * review: which surfaces changed, and by how much.
  *
- *   npm i --no-save playwright-core pixelmatch pngjs
  *   node scripts/dev/compare.mjs control round-01-B          # two runs in design-review/out/
  *   node scripts/dev/compare.mjs control head --strict        # exit 1 if anything changed
  *
@@ -17,13 +16,12 @@
  * --strict (exit 1 on any change, or on a screenshot only the second run has; use it to
  * prove a variant switch left the default render pixel-identical). Screenshots only the
  * first run has are listed apart, so a partial run (`capture --only`) compares cleanly.
- * Environment: DEV_DEPS (a folder whose node_modules holds pixelmatch and pngjs, if they
- * are not installed here).
  */
 import fs from 'node:fs'
-import { createRequire } from 'node:module'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
+import pixelmatch from 'pixelmatch'
+import { PNG } from 'pngjs'
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2)
@@ -37,11 +35,6 @@ if (!runA || !runB) {
   console.error('Usage: node scripts/dev/compare.mjs <run-a> <run-b> [--threshold 0.1] [--strict]')
   process.exit(2)
 }
-
-const resolver = createRequire(process.env.DEV_DEPS ? path.join(process.env.DEV_DEPS, 'noop.js') : import.meta.url)
-const load = async (name) => import(pathToFileURL(resolver.resolve(name)).href)
-const pixelmatch = (await load('pixelmatch')).default
-const { PNG } = (await load('pngjs')).default
 
 const out = path.join(repo, 'design-review/out')
 const dirA = path.isAbsolute(runA) ? runA : path.join(out, runA)
