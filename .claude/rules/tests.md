@@ -6,9 +6,11 @@ paths:
 # Tests
 
 - `npm run affected` prints the suites a diff reaches (through imports, plus the suites
-  that scan the tree). Run those rather than guessing.
-- `npm test` prints only failures and a summary. `npm test -- <suite> [<suite>…]` runs
-  some suites. `--verbose` prints every PASS line.
+  that scan the tree). Run those rather than guessing. `npm run affected -- --files <path>…`
+  asks the same of paths you haven't touched yet.
+- `npm test` prints only failures and a summary, running suites in parallel processes.
+  `npm test -- <suite> [<suite>…]` runs some suites. `--verbose` prints every PASS line,
+  `--time` the slowest suites, `--serial` runs everything in one process (to debug).
 - A new suite is `tests/unit/<name>.mjs` using `ok` from `assert.mjs`, added to `SUITES`
   in `tests/unit/run.mjs`. Read that file's header for what each suite covers and what
   jsdom cannot.

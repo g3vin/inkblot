@@ -4,12 +4,11 @@ Each script's header says how to run it. This is the index.
 
 | Script | What it does |
 |---|---|
-| `affected.mjs` | `npm run affected`: the suites and checks a change needs |
+| `affected.mjs` | `npm run affected [-- --files <path>…]`: the suites and checks a change, or touching those paths, needs |
 | `generate-types.sh` | `npm run types` / `types:check`: the TypeScript view of the Rust `#[typeshare]` types |
 | `lint-design.mjs` | `npm run lint:design`: no raw colours, fonts or radii, ratcheted against `design-baseline.json` (generated) |
 | `lint-size.mjs` | `npm run lint:size`: no source file over 700 lines, ratcheted against `size-baseline.json` |
 | `gen-spring-tokens.mjs` | writes the `--spring-*` tokens in `tokens.css` from `src/ui/physics.js` |
-| `fetch-lexicon.mjs` | `npm run lexicon`: fetches the pronouncing dictionaries into `src/lib/g2p/data/` |
 | `claude/audit.mjs` | the ledger behind the `audit` skill: picks the next slice to review, records what was audited and its findings |
 | `claude/post-edit.mjs` | Claude Code hook: formats or lints each file Claude edits |
 | `claude/pre-bash.mjs` | Claude Code hook: blocks recursive grep and reads of the huge data files |
@@ -22,4 +21,3 @@ Each script's header says how to run it. This is the index.
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
 | `dev/surfaces.mjs` | shared by capture and measure: the catalogue, sizes, opening a surface |
 | `dev/perf.mjs` | the page's speed on `/?mock` (load, typing, views, heap…), each scenario's primary metrics; `perf.mjs ab` is the A/B regression gate against a git ref (`dev/perf/ab.mjs`, statistics in `dev/perf/stats.mjs`); `dev/perf/` holds its scenarios and page driver |
-| `dev/misaki-reference.py` | regenerates `tests/unit/voice-reference.json` |

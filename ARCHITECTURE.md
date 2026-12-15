@@ -339,8 +339,10 @@ one renderer for the surface, thumbnails and export). Suites: `maplib`, `maptrac
 - **Three layouts**: by date, in order, and the manuscript — passages in reading order
   (the book's compile order) joined to when they happen, flashbacks and flash-forwards
   found by `manuscriptThreads`.
-- **Chrome of its own**: a timeline view draws its tool bar (`TimelineToolbar.jsx`) and
-  its inspector, a `MapPanel` form drawn by `MapPanelView`, in the page. The logic is JS
+- **Chrome**: a timeline's tools are the card's toolbar (the `timeline` context,
+  `toolbar/items/timelineItems`): the active view publishes what they show
+  (`timelineChromeChanged`) and takes them back as `timelineCommand`s by id. Its
+  inspector is a `MapPanel` form drawn by `MapPanelView`. The logic is JS
   only; port it with parity cases when Rust first needs it.
 
 ## Diagnostics

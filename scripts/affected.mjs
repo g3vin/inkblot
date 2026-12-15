@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
  * affected.mjs — which checks a change needs (`npm run affected [-- --base <ref>]`).
+ * `-- --files <path> …` asks the same of the named paths instead of the diff: what
+ * would touching them select?
  *
  * Reads the changed files (the working tree against <ref>, default HEAD, plus untracked
  * files) and prints the commands to run while iterating:
@@ -31,6 +33,7 @@ export const SCANNERS = [
   { suite: 'icons', test: (file) => /^src\/.*\.(jsx?|tsx?)$/.test(file) },
   { suite: 'help', test: (file) => /^src\/.*\.(jsx?|tsx?)$/.test(file) },
   { suite: 'speech', test: (file) => file === 'src-tauri/crates/inkblot-models/src/pocket_speech.rs' },
+  { suite: 'docrefs', test: (file) => file.endsWith('.md') || file === 'package.json' || file === 'tests/unit/run.mjs' },
 ]
 
 const IMPORT = /\b(?:import|export)\s[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)|\bimport\s+['"]([^'"]+)['"]|new\s+URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url/g
@@ -157,7 +160,10 @@ function main() {
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const at = process.argv.indexOf('--base')
   const base = at > 0 ? process.argv[at + 1] : 'HEAD'
-  const changed = changedFiles(repo, base)
+  const named = process.argv.indexOf('--files')
+  const after = process.argv.slice(named + 1)
+  const end = after.findIndex((arg) => arg.startsWith('--'))
+  const changed = named > 0 ? (end < 0 ? after : after.slice(0, end)) : changedFiles(repo, base)
   if (!changed.length) {
     console.log(`Nothing changed against ${base}.`)
     return

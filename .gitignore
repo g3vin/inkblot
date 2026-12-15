@@ -45,3 +45,6 @@ design-review/out/
 # Local research notes, kept out of the repo and out of code search
 /reports/
 /research_notes/
+
+# The unit runner's last per-suite times (tests/unit/run.mjs)
+tests/unit/.suite-times.json

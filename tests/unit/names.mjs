@@ -19,6 +19,7 @@
 import { JSDOM } from 'jsdom'
 import { installGlobals } from './install-globals.mjs'
 import { ok } from './assert.mjs'
+import { setInvokeHandler } from './stub-core.mjs'
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true })
 installGlobals(dom.window, ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node',
@@ -32,6 +33,9 @@ for (const proto of [dom.window.Element.prototype, dom.window.Range.prototype, d
   proto.getClientRects ??= () => []
   proto.getBoundingClientRect ??= noRect
 }
+
+// Showing or hiding marks saves a preference; run alone, nothing else answers invoke().
+setInvokeHandler(async (command) => (command === 'preferences_load' ? { app: {} } : null))
 
 const entriesLib = await import('../../src/lib/storyEntries.ts')
 const fields = await import('../../src/lib/documentFields.ts')
