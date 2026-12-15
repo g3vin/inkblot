@@ -389,7 +389,11 @@ and `.ib-prose` (any element that shows the writer's text).
   a hairline, `--radius-lg` and `--shadow-float`. Its edges sit halfway across the
   tray's gap round the card. It goes when the pointer leaves, on a click outside, or on
   Escape, and the card never moves for it. The sidebar icons in the card's top corners
-  pin and unpin each side (also ⌘K "Show/Hide sidebar", "Show/Hide inspector"). On the
+  pin and unpin each side (also ⌘K "Show/Hide sidebar", "Show/Hide inspector"). A window
+  narrower than 1000px (an iPad upright) never docks: there the two sidebars would leave
+  the card and its toolbar too little room. A pinned sidebar hides there, its corner
+  icon and command bring it up hovering and put it away, and the pin is kept, so the
+  window widened docks it again (`NARROW_WINDOW` in `useResizableSidebar.js`). On the
   tray, muted and subtle text are the main text colour let down toward the tray
   (`--tray-text-*-mix`), which keeps them AA on every ink. Other floating panels use
   `Panel` / `PanelHeader` / `PanelBody`.

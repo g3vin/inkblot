@@ -62,7 +62,7 @@ export default function FocusModeBar({ settings, onSetting, onExit, sidebars, hi
       <div className="focus-mode-bar" role="toolbar" aria-label="Focus mode">
         <div className="titlebar-toggle is-left">
           {left ? (
-            <IconButton icon="sidebar" label={left.pinned ? 'Hide sidebar' : 'Keep sidebar open'} onClick={left.togglePin} />
+            <IconButton icon="sidebar" label={left.label} onClick={left.togglePin} />
           ) : null}
         </div>
 
@@ -152,7 +152,7 @@ export default function FocusModeBar({ settings, onSetting, onExit, sidebars, hi
 
         <div className="titlebar-toggle is-right">
           {right ? (
-            <IconButton icon="sidebar" className="is-mirrored" label={right.pinned ? 'Hide inspector' : 'Keep inspector open'} onClick={right.togglePin} />
+            <IconButton icon="sidebar" className="is-mirrored" label={right.label} onClick={right.togglePin} />
           ) : null}
         </div>
       </div>

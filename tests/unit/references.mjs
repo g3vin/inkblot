@@ -269,3 +269,20 @@ ok('a document keeps its own style', (await store.getDocCitations(P, 'Part/uno')
 await saveDocument(P, 'Part/uno', { content: { type: 'doc', content: [] }, notes: [] })
 const settings = await store.getDocCitations(P, 'Part/uno')
 ok('an autosave carries the settings forward', settings.style === 'mla' && settings.bibliography.annotated === true && settings.bibliography.include === 'cited')
+
+/* ---------------- Insert ▸ Citation… before the panel is up ---------------- */
+
+const { CITE_SOURCE_EVENT, requestCiteSource, takeCiteRequest } = await import('../../src/components/RightSidebar/references/citeEvent.js')
+let heard = null
+const hear = (event) => { heard = event.detail }
+window.addEventListener(CITE_SOURCE_EVENT, hear)
+requestCiteSource(true)
+ok('a mounted panel hears the request', heard?.cite === true)
+ok('a panel that mounts after it still takes it', takeCiteRequest()?.cite === true)
+ok('and takes it once', takeCiteRequest() === null)
+const realNow = Date.now
+requestCiteSource(false)
+Date.now = () => realNow() + 2001
+ok('a request nobody took soon is dropped', takeCiteRequest() === null)
+Date.now = realNow
+window.removeEventListener(CITE_SOURCE_EVENT, hear)

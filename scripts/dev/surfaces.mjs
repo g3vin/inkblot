@@ -92,6 +92,13 @@ async function step(page, s, appUrl) {
     await page.goto(appUrl(s.goto), { waitUntil: 'networkidle' })
     return page.evaluate(() => document.fonts.ready)
   }
+  // A sidebar a narrow window keeps hidden: brought up hovering by its corner button, as
+  // a writer would. Docked, it is already there.
+  if (s.reveal) {
+    const toggle = loc(`.titlebar-toggle.is-${s.reveal} button`)
+    if ((await toggle.getAttribute('aria-label', { timeout: 5000 }))?.startsWith('Show')) await toggle.click({ timeout: 5000 })
+    return
+  }
   if (s.click) return loc(s.click).click({ timeout: 5000, force: Boolean(s.force) })
   if (s.dblclick) return loc(s.dblclick).dblclick({ timeout: 5000 })
   if (s.rightclick) return loc(s.rightclick).click({ button: 'right', timeout: 5000 })

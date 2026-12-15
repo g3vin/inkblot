@@ -20,10 +20,21 @@ import { popUpMenu } from '../../../ui/useNativeMenu'
 import Icon from '../../../ui/Icon.jsx'
 import ReferenceEditor from './ReferenceEditor'
 import { badgesFor, newReferenceId, referenceTitle, sourceUrl, visibleReferences } from './referenceText'
-import { CITE_SOURCE_EVENT } from './citeEvent'
+import { CITE_SOURCE_EVENT, takeCiteRequest } from './citeEvent'
 import './References.css'
 
 const send = (type, payload) => shellBridge.send(type, payload)
+
+// A sidebar coming up hovering is inert, then visibility: hidden for its first frame,
+// and focus() on a field in it does nothing; try each frame until the field can take it.
+function focusField(ref, frames = 30) {
+  requestAnimationFrame(() => {
+    const field = ref.current
+    if (!field) return
+    if (frames > 0 && (field.closest('[inert]') || getComputedStyle(field).visibility === 'hidden')) focusField(ref, frames - 1)
+    else field.focus()
+  })
+}
 
 export default function ReferencesPanel({ query: panelQuery = '' }) {
   const state = useLatestBridgeState('referencesChanged', null)
@@ -52,10 +63,13 @@ export default function ReferencesPanel({ query: panelQuery = '' }) {
 
   // Insert ▸ Citation…: the field, in cite mode; Insert ▸ Add Reference…: the field.
   useEffect(() => {
-    const cite = (event) => {
-      setCiting(event?.detail?.cite !== false)
-      requestAnimationFrame(() => inputRef.current?.focus())
+    const cite = () => {
+      const request = takeCiteRequest()
+      if (!request) return
+      setCiting(request.cite !== false)
+      focusField(inputRef)
     }
+    cite()
     window.addEventListener(CITE_SOURCE_EVENT, cite)
     return () => window.removeEventListener(CITE_SOURCE_EVENT, cite)
   }, [])
