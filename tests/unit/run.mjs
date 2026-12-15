@@ -140,6 +140,11 @@
  *   mapchrome a map's toolbar and inspector, drawn from what the map publishes
  *   toolwheel the selection wheel's ring, keys and inks, and hidden text
  *   docrefs the docs agents read first name real paths, scripts and suites
+ *   sidebars the sidebars dock when the window is wide and hover when it is narrow,
+ *          and the saved pin survives both
+ *   brand  what the app says keeps the promise: no money words, no rival apps named
+ *   fixtures the generated test projects are the same on every run, and the mock
+ *          loads one only when `fixture=` names it
  *
  * The @tauri-apps modules are stubbed (stub-*.mjs) with an in-memory filesystem,
  * so the REAL FileSystem.js / assets.js run against them rather than a
