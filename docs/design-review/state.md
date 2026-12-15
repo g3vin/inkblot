@@ -9,11 +9,11 @@ logged in [decisions.md](decisions.md); the audit is [audit.md](audit.md).
 
 | | |
 | --- | --- |
-| **Control sha** | The merge of `chore/capture-tooling` into `main` (captured at `b4e7268`, its head; its only `src/` change marks the globe once its surface is drawn) |
+| **Control sha** | The merge of `chore/capture-tooling` into `main` (captured at `b40eaf8`, its head; its only `src/` change marks the globe once its surface is drawn) |
 | **Captured** | 2026-12-14 |
 | **Surfaces** | 94 in [`design-review/surfaces.json`](../../design-review/surfaces.json) |
 | **Screenshots** | 543 (light, dark and midnight × desktop 1400×900 and iPad 820×1180), 0 failed |
-| **Repeatable** | Two more captures of the same sha, `compare.mjs control <run> --strict`: control3 543 identical; control2 542, with `typeset-reader-midnight-desktop` at 0.015% (text antialiasing in the Reader pop-up, caught mid-animation: to pin down before the visual CI job) |
+| **Repeatable** | Two captures of the same sha, `compare.mjs control4 control5 --strict`: 543 of 543 identical. Each screenshot waits for running pop-up animations to finish, so a busy machine can't catch one mid-animation |
 | **Menus** | 15 menu surfaces: 12 native ones saved as JSON item lists, 3 in-page ones screenshotted |
 | **Measurements** | `measure.json`: 27 overlays, 40 element probes, 0 failed (the probe of the new tab's floating capsule went with the capsule) |
 | **Tooling** | `scripts/dev/capture.mjs`, `measure.mjs`, `compare.mjs`, `surfaces.mjs`, `tauri-mock.js`; `playwright-core` (1.64.1, the version of CI's Playwright image), `pixelmatch` and `pngjs` are dev dependencies |
