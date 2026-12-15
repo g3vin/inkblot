@@ -6,7 +6,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { JSDOM } from 'jsdom'
 import { ok } from './assert.mjs'
+
+// The right-click item takes an Element; run alone, nothing else has defined one.
+globalThis.Element ??= new JSDOM('').window.Element
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const { HELP_TOPICS, helpTopic, helpMenuItem } = await import('../../src/lib/help.ts')
@@ -53,10 +57,8 @@ ok('titles are sentence case, with no closing period', HELP_TOPICS.every((topic)
 
 // The right-click item: offered for a tagged element or anything inside it, not otherwise.
 const tagged = { closest: (selector) => (selector === '[data-help]' ? { getAttribute: () => 'settings.accent' } : null) }
-Object.setPrototypeOf(tagged, globalThis.Element?.prototype ?? Object.prototype)
-if (globalThis.Element) {
-  const item = helpMenuItem(tagged)
-  ok('a right-click on a tagged control offers its help', item?.text === 'Help: Accent colour…')
-  const plain = Object.setPrototypeOf({ closest: () => null }, Element.prototype)
-  ok('a right-click on anything else offers none', helpMenuItem(plain) === null)
-}
+Object.setPrototypeOf(tagged, Element.prototype)
+const item = helpMenuItem(tagged)
+ok('a right-click on a tagged control offers its help', item?.text === 'Help: Accent colour…')
+const plain = Object.setPrototypeOf({ closest: () => null }, Element.prototype)
+ok('a right-click on anything else offers none', helpMenuItem(plain) === null)

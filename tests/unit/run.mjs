@@ -4,11 +4,21 @@
  *   npm test                                               (from the repo root)
  *   npm test -- landing focus                              (only those suites)
  *   npm test -- --verbose                                  (every PASS line too)
+ *   npm test -- --time                                     (the slowest suites, after)
+ *   npm test -- --serial                                   (one process, in order)
  *   node --experimental-loader ./loader.mjs run.mjs        (from this directory)
  *
  * PASS lines are counted, not printed, unless --verbose (or TEST_VERBOSE=1): a full
  * run makes about 3,000 of them and they bury the FAIL lines. Anything else a suite
  * prints appears under that suite's heading.
+ *
+ * Three or more suites run in parallel, each in its own process (a pool one short of
+ * the cores, at most 12), the longest first by the last run's times, which every run
+ * keeps in tests/unit/.suite-times.json. Their output is printed in SUITES order, as a
+ * serial run prints it. --serial, or naming one or two suites, runs them in this
+ * process, one after another, which is what a debugger wants. --time prints each
+ * suite's milliseconds after the summary, slowest first: the top 10, or all with
+ * --verbose.
  *
  * They cover the parts of the page where a bug is silent and expensive, and mount the
  * components whose failures nothing static can see (a component no test mounts can
@@ -123,6 +133,13 @@
  *          the console, the leak guard), bounded logs, and Report a bug… mounted
  *   perfstats the perf A/B gate's statistics: Mann-Whitney and Holm against published
  *          values, and its false-failure rate and power on simulated harness noise
+ *   maplib the map document's pure libraries: model, geometry, spaces, the Earth,
+ *          travel, the calendar, the timeline and orbits
+ *   maptrace the image tracer on pictures drawn in code, where the answer is known
+ *   mapdom the real MapPane in jsdom: a map never saved as text, pins, undo, a new map
+ *   mapchrome a map's toolbar and inspector, drawn from what the map publishes
+ *   toolwheel the selection wheel's ring, keys and inks, and hidden text
+ *   docrefs the docs agents read first name real paths, scripts and suites
  *
  * The @tauri-apps modules are stubbed (stub-*.mjs) with an in-memory filesystem,
  * so the REAL FileSystem.js / assets.js run against them rather than a
@@ -144,7 +161,12 @@
  * session restore, file-tree drag, note previews, Pinterest embeds, and editor
  * paste/drag. Those need the real webview.
  */
-const SUITES = ['persistence', 'geo', 'red', 'edge', 'card', 'asset', 'group', 'snap', 'search', 'note', 'audio', 'html', 'dom', 'editor', 'tree', 'prefs', 'speech', 'bridge', 'entries', 'sidebar', 'bubble', 'print', 'finishing', 'typeset', 'references', 'citations', 'maplib', 'maptrace', 'mapdom', 'mapchrome', 'tabs', 'css', 'ui', 'inkwheel', 'icons', 'help', 'chromeLayout', 'toolbar', 'inspector', 'stats', 'statsdom', 'book', 'notegeom', 'timeline', 'conversation', 'spaceswipe', 'locks', 'keys', 'tables', 'presets', 'names', 'updates', 'windows', 'emptiness', 'reveal', 'landing', 'selection', 'focus', 'physics', 'toolwheel', 'affected', 'hooks', 'diagnostics', 'perfstats', 'sidebars', 'brand', 'fixtures']
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import { fileURLToPath } from 'node:url'
+
+const SUITES = ['persistence', 'geo', 'red', 'edge', 'card', 'asset', 'group', 'snap', 'search', 'note', 'audio', 'html', 'dom', 'editor', 'tree', 'prefs', 'speech', 'bridge', 'entries', 'sidebar', 'bubble', 'print', 'finishing', 'typeset', 'references', 'citations', 'maplib', 'maptrace', 'mapdom', 'mapchrome', 'tabs', 'css', 'ui', 'inkwheel', 'icons', 'help', 'chromeLayout', 'toolbar', 'inspector', 'stats', 'statsdom', 'book', 'notegeom', 'timeline', 'conversation', 'spaceswipe', 'locks', 'keys', 'tables', 'presets', 'names', 'updates', 'windows', 'emptiness', 'reveal', 'landing', 'selection', 'focus', 'physics', 'toolwheel', 'affected', 'hooks', 'diagnostics', 'perfstats', 'sidebars', 'brand', 'fixtures', 'docrefs']
 
 const args = process.argv.slice(2)
 const verbose = args.includes('--verbose') || process.env.TEST_VERBOSE === '1'
@@ -155,68 +177,145 @@ if (unknown.length) {
   process.exit(1)
 }
 const toRun = chosen.length ? SUITES.filter((name) => chosen.includes(name)) : SUITES
+// A child of a parallel run: one suite, its counts on a last line the parent reads.
+const child = process.env.INKBLOT_TEST_CHILD === '1'
+const RESULT = '@@suite-result '
+const TIMES = new URL('./.suite-times.json', import.meta.url)
 
 const print = { log: console.log, error: console.error, warn: console.warn }
-let current = null
-let headed = false
-let passes = 0
-const heading = () => {
-  if (headed || !current) return
-  headed = true
-  print.log(`\n=== ${current} ===`)
-}
-if (!verbose) {
-  console.log = (...parts) => {
-    if (typeof parts[0] === 'string' && parts[0].startsWith('PASS  ')) {
-      passes++
-      return
-    }
-    heading()
-    print.log(...parts)
-  }
-  // Expected warnings (a preference write the harness refuses, a guarded save) log an
-  // Error each; its message says what happened, and its stack is mostly React's.
-  const brief = (part) => (part instanceof Error ? `${part.name}: ${part.message}` : part)
-  console.warn = (...parts) => {
-    heading()
-    print.warn(...parts.map(brief))
-  }
-  console.error = (...parts) => {
-    heading()
-    print.error(...parts.map(brief))
-  }
-}
-
+const times = {}
 const failures = []
+let passes = 0
 
-for (const suite of toRun) {
-  current = suite
-  headed = false
-  if (verbose) heading()
+if (child || args.includes('--serial') || toRun.length <= 2) await runHere()
+else await runInChildren()
 
-  // Each suite reports by setting process.exitCode, so snapshot and clear it around
-  // every import — otherwise the first failure masks each one after it.
-  process.exitCode = 0
-  try {
-    await import(`./${suite}.mjs`)
-  } catch (error) {
-    // A suite that throws must not take the rest of the run down with it, or one
-    // broken suite would hide every suite after it.
-    heading()
-    print.error(`ERROR  ${suite} threw and was abandoned:`)
-    print.error(error)
-    process.exitCode = 1
-  }
-  if (process.exitCode) failures.push(suite)
-}
-current = null
-
-const ran = `${toRun.length} suite${toRun.length === 1 ? '' : 's'}`
-const passed = verbose ? '' : `, ${passes} assertions passed`
-if (failures.length) {
-  print.log(`\nFAILURES in: ${failures.join(', ')} (${ran}${passed})`)
-  process.exitCode = 1
+if (child) {
+  // At exit, not now: a suite's async work can still log assertions after its import
+  // resolves, and they are its own.
+  process.on('exit', () => {
+    print.log(`${RESULT}${JSON.stringify({ passes, failed: failures.length > 0 || process.exitCode === 1, ms: times[toRun[0]] })}`)
+  })
 } else {
-  process.exitCode = 0
-  print.log(`\nAll ${ran} passed${passed}.`)
+  summarize()
+  let kept = {}
+  try { kept = JSON.parse(fs.readFileSync(TIMES, 'utf8')) } catch { /* the first run */ }
+  fs.writeFileSync(TIMES, `${JSON.stringify({ ...kept, ...times }, null, 1)}\n`)
+}
+
+/** Every suite in this process, in order: the way the runner has always worked. */
+async function runHere() {
+  let current = null
+  let headed = false
+  const heading = () => {
+    if (headed || !current) return
+    headed = true
+    print.log(`\n=== ${current} ===`)
+  }
+  if (!verbose) {
+    console.log = (...parts) => {
+      if (typeof parts[0] === 'string' && parts[0].startsWith('PASS  ')) {
+        passes++
+        return
+      }
+      heading()
+      print.log(...parts)
+    }
+    // Expected warnings (a preference write the harness refuses, a guarded save) log an
+    // Error each; its message says what happened, and its stack is mostly React's.
+    const brief = (part) => (part instanceof Error ? `${part.name}: ${part.message}` : part)
+    console.warn = (...parts) => {
+      heading()
+      print.warn(...parts.map(brief))
+    }
+    console.error = (...parts) => {
+      heading()
+      print.error(...parts.map(brief))
+    }
+  }
+
+  for (const suite of toRun) {
+    current = suite
+    headed = false
+    if (verbose) heading()
+    const started = performance.now()
+
+    // Each suite reports by setting process.exitCode, so snapshot and clear it around
+    // every import — otherwise the first failure masks each one after it.
+    process.exitCode = 0
+    try {
+      await import(`./${suite}.mjs`)
+    } catch (error) {
+      // A suite that throws must not take the rest of the run down with it, or one
+      // broken suite would hide every suite after it.
+      heading()
+      print.error(`ERROR  ${suite} threw and was abandoned:`)
+      print.error(error)
+      process.exitCode = 1
+    }
+    times[suite] = Math.round(performance.now() - started)
+    if (process.exitCode) failures.push(suite)
+  }
+}
+
+/**
+ * Every suite in a child process of its own, a few at once. Each child's output is held
+ * and replayed in SUITES order, stdout and stderr interleaved as it wrote them.
+ */
+async function runInChildren() {
+  let last = {}
+  try { last = JSON.parse(fs.readFileSync(TIMES, 'utf8')) } catch { /* no times yet: SUITES order */ }
+  const queue = [...toRun].sort((a, b) => (last[b] ?? 0) - (last[a] ?? 0))
+  const outputs = new Map()
+  // Each child pays ~1.5 s to start (the loader, TypeScript), so width wins: on a 14-core
+  // Mac a full run took 34 s at 8, 26 s at 10 and 23 s at 12.
+  const width = Math.max(1, Math.min(os.availableParallelism() - 1, 12))
+  const runOne = (suite) => new Promise((resolve) => {
+    const proc = spawn(process.execPath, [...process.execArgv, '--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), suite, ...(verbose ? ['--verbose'] : [])], {
+      env: { ...process.env, INKBLOT_TEST_CHILD: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    const chunks = []
+    proc.stdout.on('data', (data) => chunks.push(['out', data]))
+    proc.stderr.on('data', (data) => chunks.push(['err', data]))
+    proc.on('close', (code) => {
+      const out = Buffer.concat(chunks.filter(([stream]) => stream === 'out').map(([, data]) => data)).toString()
+      const line = out.split('\n').find((text) => text.startsWith(RESULT))
+      const result = line ? JSON.parse(line.slice(RESULT.length)) : { passes: 0, failed: true }
+      // The suite's own time, as a serial run measures it, not the process start too.
+      if (result.ms !== undefined) times[suite] = result.ms
+      outputs.set(suite, { chunks, result, code, missing: !line })
+      resolve()
+    })
+  })
+  const worker = async () => { for (let suite = queue.shift(); suite; suite = queue.shift()) await runOne(suite) }
+  await Promise.all(Array.from({ length: width }, worker))
+
+  for (const suite of toRun) {
+    const { chunks, result, code, missing } = outputs.get(suite)
+    for (const [stream, data] of chunks) {
+      const text = stream === 'out' ? data.toString().split('\n').filter((line) => !line.startsWith(RESULT)).join('\n') : data.toString()
+      if (text) (stream === 'out' ? process.stdout : process.stderr).write(text)
+    }
+    if (missing) print.error(`\n=== ${suite} ===\nERROR  ${suite} exited (${code}) before it reported.`)
+    passes += result.passes
+    if (result.failed) failures.push(suite)
+  }
+}
+
+function summarize() {
+  const ran = `${toRun.length} suite${toRun.length === 1 ? '' : 's'}`
+  const passed = verbose ? '' : `, ${passes} assertions passed`
+  if (failures.length) {
+    print.log(`\nFAILURES in: ${failures.join(', ')} (${ran}${passed})`)
+    process.exitCode = 1
+  } else {
+    process.exitCode = 0
+    print.log(`\nAll ${ran} passed${passed}.`)
+  }
+  if (args.includes('--time')) {
+    const slowest = Object.entries(times).sort((a, b) => b[1] - a[1])
+    print.log('')
+    for (const [suite, ms] of verbose ? slowest : slowest.slice(0, 10)) print.log(`${suite}\t${ms}`)
+  }
 }
