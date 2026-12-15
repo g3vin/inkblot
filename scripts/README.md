@@ -22,5 +22,5 @@ Each script's header says how to run it. This is the index.
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
 | `dev/fixtures/generate.mjs` | `npm run fixtures -- <name> [--out <dir>]`: the seeded test projects (`scale`, a million words; `scripts`; `kinds`), also `/?mock&fixture=<name>` |
 | `dev/surfaces.mjs` | shared by capture and measure: the catalogue, sizes, opening a surface |
-| `dev/perf.mjs` | the page's speed on `/?mock` (load, typing, views, heap…), each scenario's primary metrics; `perf.mjs ab` is the A/B regression gate against a git ref (`dev/perf/ab.mjs`, statistics in `dev/perf/stats.mjs`); `dev/perf/` holds its scenarios and page driver |
+| `dev/perf.mjs` | the page's speed on `/?mock` (load, typing, views, heap…), each scenario's primary metrics (`--prod` measures the production build, `dev/perf/prod.mjs`); `perf.mjs bundle` reports what the build ships and what loads first (`dev/perf/bundle.mjs`); `perf.mjs ab` is the A/B regression gate against a git ref (`dev/perf/ab.mjs`, statistics in `dev/perf/stats.mjs`); `dev/perf/` holds its scenarios and page driver |
 | `dev/misaki-reference.py` | regenerates `tests/unit/voice-reference.json` |

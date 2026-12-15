@@ -23,11 +23,13 @@ import os from 'node:os'
 import path from 'node:path'
 import { SCENARIOS } from './scenarios.mjs'
 import { launch, startDev, repo, round } from './page.mjs'
+import { build, mockSource } from './prod.mjs'
 import { mannWhitney, holm, median, minimumDetectable, mdsLimit, DEFAULT_RUNS } from './stats.mjs'
 
 const ALPHA = 0.05
 
 export const USAGE = `perf.mjs ab <scenario,…> --base <git-ref> [--runs N] [--after 0,3000] [--prod] [--throttle 1|4]
+       perf.mjs ab bundle --base <git-ref>   (sizes, not timings: fails on any growth; perf/bundle.mjs)
                      [--inject-delay <ms>] [--slow-chunk <url-part>:<ms>] [--port N] [--json <file>]
   --runs          runs per side (default 160: typing's p95 paint needs about that to see a 5% slowdown)
   --after         ms to wait after the project opens, for scenarios that read env.after; each
@@ -65,16 +67,12 @@ async function closed(url) {
 const fail = (message) => { console.error(`${message}\n\n${USAGE}`); return 4 }
 const time = (ms) => `${Math.floor(ms / 60000)}m${String(Math.round(ms / 1000) % 60).padStart(2, '0')}s`
 
-/** Runs `npm run build` in `cwd` into `outDir`, quietly unless it fails. */
-function build(cwd, outDir) {
-  execFileSync('npm', ['run', 'build', '--', '--outDir', outDir, '--emptyOutDir'], { cwd, stdio: ['ignore', 'ignore', 'inherit'] })
-}
-
 export async function ab(args) {
   const flag = (name, fallback) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback }
   const names = (args[0] ?? '').split(',').filter(Boolean)
   const ref = flag('base')
   if (!names.length || args[0].startsWith('--')) return fail('Name the scenarios to compare.')
+  if (names.length === 1 && names[0] === 'bundle') return ref ? (await import('./bundle.mjs')).abBundle(ref) : fail('--base <git-ref> is required.')
   if (names.some((name) => !SCENARIOS[name])) return fail(`Scenarios: ${Object.keys(SCENARIOS).join(', ')}.`)
   if (!ref) return fail('--base <git-ref> is required.')
   const runs = Number(flag('runs', DEFAULT_RUNS))
@@ -113,7 +111,7 @@ export async function ab(args) {
       build(tree, path.join(dir, 'dist-base'))
       build(repo, path.join(dir, 'dist-head'))
     }
-    const mock = prod ? fs.readFileSync(path.join(repo, 'scripts/dev/tauri-mock.js'), 'utf8') : undefined
+    const mock = prod ? mockSource() : undefined
     // A side that keeps one port, start slot and server cwd measured ~1.4% faster on
     // typing in null runs. So a prod preview always runs from this tree (only outDir
     // differs), and each pass swaps the ports and start order halfway through.
