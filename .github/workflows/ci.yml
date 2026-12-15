@@ -91,3 +91,82 @@ jobs:
         # Pinned: a different typeshare can format the output differently.
         run: command -v typeshare || cargo install typeshare-cli --version 1.13.4 --locked
       - run: npm run types:check
+
+  desktop:
+    name: Desktop build (${{ matrix.name }})
+    # Whether the app builds on each desktop platform. A platform's job turns `gate: true`
+    # (and becomes a required check) the first time it passes; until then a failure is
+    # recorded, not blocking. The rust job above stays macOS's gate.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest, gate: false }
+          - { name: Windows, os: windows-latest, gate: false }
+          - { name: Linux, os: ubuntu-24.04, gate: false }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ !matrix.gate }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Linux libraries (WebKitGTK and friends)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev libasound2-dev patchelf
+      - run: npm ci
+      # tauri::generate_context! embeds dist/, so it has to exist before cargo runs.
+      - run: npm run build
+      - name: cargo build
+        working-directory: src-tauri
+        run: cargo build --workspace --locked
+      - name: tauri build (no installer)
+        run: npm run tauri -- build --no-bundle
+
+  mobile:
+    name: Mobile build (${{ matrix.name }})
+    # Tracked, not gating: there is no gen/apple or gen/android project yet, so the job
+    # generates one and records how far the build gets.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iOS, os: macos-latest, platform: ios, target: aarch64-apple-ios, build: '--target aarch64' }
+          - { name: Android, os: ubuntu-24.04, platform: android, target: aarch64-linux-android, build: '--target aarch64 --apk' }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - uses: actions/setup-java@v6
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android NDK
+        if: matrix.platform == 'android'
+        run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: tauri ${{ matrix.platform }} init
+        run: npm run tauri -- ${{ matrix.platform }} init --ci
+      - name: tauri ${{ matrix.platform }} build
+        run: npm run tauri -- ${{ matrix.platform }} build --ci ${{ matrix.build }}
