@@ -20,6 +20,7 @@ Each script's header says how to run it. This is the index.
 | `dev/capture.mjs` | screenshots every surface in `design-review/surfaces.json`, both themes, two sizes |
 | `dev/compare.mjs` | pixel-diffs two capture runs |
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
+| `dev/fixtures/generate.mjs` | `npm run fixtures -- <name> [--out <dir>]`: the seeded test projects (`scale`, a million words; `scripts`; `kinds`), also `/?mock&fixture=<name>` |
 | `dev/surfaces.mjs` | shared by capture and measure: the catalogue, sizes, opening a surface |
 | `dev/perf.mjs` | the page's speed on `/?mock` (load, typing, views, heap…), each scenario's primary metrics for the A/B gate; `dev/perf/` holds its scenarios and page driver |
 | `dev/misaki-reference.py` | regenerates `tests/unit/voice-reference.json` |
