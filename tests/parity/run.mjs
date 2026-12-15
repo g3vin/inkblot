@@ -39,6 +39,7 @@ import path from 'node:path'
 import canvasGeometry from './cases/canvasGeometry.mjs'
 import canvasModel from './cases/canvasModel.mjs'
 import docKind from './cases/docKind.mjs'
+import fixtures from './cases/fixtures.mjs'
 import jsNumber from './cases/jsNumber.mjs'
 import mapDiff from './cases/mapDiff.mjs'
 import mapModel from './cases/mapModel.mjs'
@@ -48,7 +49,7 @@ import store from './cases/store.mjs'
 import storyStructure from './cases/storyStructure.mjs'
 import versionHistory from './cases/versionHistory.mjs'
 
-const MODULES = [jsNumber, docKind, canvasGeometry, canvasModel, storyStructure, versionHistory, store, search, readAloudNotes, mapModel, mapDiff]
+const MODULES = [jsNumber, docKind, canvasGeometry, canvasModel, storyStructure, versionHistory, store, search, readAloudNotes, mapModel, mapDiff, fixtures]
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const TAURI = path.resolve(HERE, '../../src-tauri')
