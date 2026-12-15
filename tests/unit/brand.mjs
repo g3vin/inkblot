@@ -22,10 +22,16 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 // Generated types and the dev-only design showcase are never shown to a writer.
 const SKIPPED = new Set(['src/types', 'src/dev'])
 
-const MONEY = /\b(upgrade|upgrading|premium|paywall|subscription|subscribe now|free trial|pro tier|pro version|go pro|inkblot plus|no cloud)\b/i
+const MONEY = /\b(upgrade|upgrading|premium|paywall|subscription|subscribe now|free trial|pro tier|pro version|go pro|inkblot plus|inkblot pro|buy inkblot|no cloud)\b/i
+// A price on its own asks for money too: "Only $5 a month", "$4.99". (A bare "$1" is a
+// regex replacement, not a price.)
+const PRICE = /[$€£]\s?\d+(?:[.,]\d{2})?\s*(?:a|per|\/)\s*(?:month|year|mo|yr)\b|[$€£]\s?\d+[.,]\d{2}\b/i
 const SOFT_MONEY = /\b(trial|plans?|pro|unlock|plus)\b/i
-const PRICE_CUE = /\b(pay|paid|price|pricing|purchase|buy|subscription|tier|billing|per month|monthly|annual|yearly)\b|[$€£]\s?\d/i
-const RIVALS = /\b(final draft|scrivener|ulysses|obsidian|notion|google docs|microsoft word|ms word|ia writer|typora|bear|plottr|campfire|world anvil|dabble|atticus|vellum|novlr|livingwriter|reedsy|celtx|writerduet|highland|storyist|wattpad|evernote|onenote|apple pages)\b/i
+const PRICE_CUE = /\b(pay|paid|price|pricing|purchase|buy|subscription|tier|billing|per month|monthly|annual|yearly)\b|[$€£]\s?\d|\bfor \{\}/i
+const RIVALS = /\b(final draft|scrivener|ulysses|obsidian|google docs|microsoft word|ms word|ia writer|typora|plottr|world anvil|novlr|livingwriter|reedsy|celtx|writerduet|storyist|wattpad|evernote|onenote|apple pages)\b/i
+// Apps named with an everyday word count only capitalised mid-sentence: "Export to
+// Bear", not "bear in mind" or "Bear in mind".
+const RIVAL_WORDS = /(?<!^|[.!?:]\s)\b(Notion|Bear|Campfire|Dabble|Atticus|Vellum|Highland)\b/
 // Word on its own is a word: only the format's names count.
 const WORD_APP = /^Word( \(\.docx\))?…?$|\bWord \(\.docx\)|, Word,/
 
@@ -61,7 +67,9 @@ function textsOf(path, source = readFileSync(path, 'utf8')) {
   const visit = (node) => {
     let text = null
     if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !isModuleName(node)) text = node.text
-    else if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) text = node.text
+    // A template as one text, each interpolation standing in as {}: so that
+    // `Unlock everything for ${price}` is read whole.
+    else if (ts.isTemplateExpression(node)) text = [node.head.text, ...node.templateSpans.map((span) => `{}${span.literal.text}`)].join('')
     else if (ts.isJsxText(node)) text = node.text.trim()
     if (text) texts.push({ text, line: file.getLineAndCharacterOfPosition(node.getStart()).line + 1 })
     ts.forEachChild(node, visit)
@@ -72,12 +80,13 @@ function textsOf(path, source = readFileSync(path, 'utf8')) {
 
 /** What breaks the promise in one piece of text, or null. */
 function breach(text) {
-  if (MONEY.test(text) || (SOFT_MONEY.test(text) && PRICE_CUE.test(text))) return 'money'
-  if (RIVALS.test(text) || WORD_APP.test(text)) return 'rival app'
+  if (MONEY.test(text) || PRICE.test(text) || (SOFT_MONEY.test(text) && PRICE_CUE.test(text))) return 'money'
+  if (RIVALS.test(text) || RIVAL_WORDS.test(text) || WORD_APP.test(text)) return 'rival app'
   return null
 }
 
-const allowance = (text) => ALLOWED.find((entry) => (entry.text !== undefined ? entry.text === text : text.startsWith(entry.prefix)))
+// A template's {} stand-ins aren't part of what was approved.
+const allowance = (text, plain = text.replaceAll('{}', '')) => ALLOWED.find((entry) => (entry.text !== undefined ? entry.text === plain : plain.startsWith(entry.prefix)))
 
 const hits = sourceFiles(join(root, 'src')).flatMap((path) => textsOf(path)
   .map(({ text, line }) => ({ text, at: `${relative(root, path)}:${line}`, why: breach(text) }))
@@ -102,4 +111,7 @@ ok('a trial beside a price fails it', seeded("toast('Start your 14-day trial, th
 ok('a rival app in JSX text fails it', seeded('const p = <p>Import from Scrivener</p>').includes('rival app'))
 ok('a writing plan, a locked document and a word count pass it',
   seeded("const a = ['Plan your chapters', 'Unlock document', 'Word count', 'Plot twist']").length === 0)
+ok('a price in an interpolation, or a bare price, fails it', seeded('const t = `Unlock everything for ${price}`; const u = "Only $5 a month"').filter((why) => why === 'money').length === 2)
+ok('selling Inkblot itself fails it', seeded("const a = ['Buy Inkblot', 'Inkblot Pro']").filter((why) => why === 'money').length === 2)
+ok('an everyday word is not an app unless capitalised', seeded("const a = 'Bear in mind the notion'").length === 0 && seeded("const b = 'Export to Bear'").includes('rival app'))
 ok('comments and names never count', seeded('// Upgrade path for Scrivener\nconst upgradeScrivener = 1').length === 0)
