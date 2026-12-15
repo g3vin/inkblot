@@ -14,8 +14,8 @@ logged in [decisions.md](decisions.md); the audit is [audit.md](audit.md).
 | **Surfaces** | 94 in [`design-review/surfaces.json`](../../design-review/surfaces.json) |
 | **Screenshots** | 543 (light, dark and midnight × desktop 1400×900 and iPad 820×1180), 0 failed |
 | **Repeatable** | A second capture of the same sha: `compare.mjs control control2 --strict`, 543 identical |
-| **Native menus** | 15, saved as JSON item lists |
-| **Measurements** | `measure.json`: 27 overlays, 40 element probes, 0 failed |
+| **Menus** | 15 menu surfaces: 12 native ones saved as JSON item lists, 3 in-page ones screenshotted |
+| **Measurements** | `measure.json`: 27 overlays, 40 element probes, 0 failed (the probe of the new tab's floating capsule went with the capsule) |
 | **Tooling** | `scripts/dev/capture.mjs`, `measure.mjs`, `compare.mjs`, `surfaces.mjs`, `tauri-mock.js`; `playwright-core` (1.64.1, the version of CI's Playwright image), `pixelmatch` and `pngjs` are dev dependencies |
 
 Rounds 01 to 03b merged on 2026-10-23, so the control is `main` again. Before this

@@ -1,9 +1,11 @@
 name: Showcase setup
 description: >
-  ffmpeg and playwright-core for showcase/capture.mjs, inside the Playwright image
+  ffmpeg for showcase/capture.mjs, inside the Playwright image
   (mcr.microsoft.com/playwright), which already holds WebKit and its system libraries.
   Nothing comes from apt, so a slow Ubuntu mirror can't stall CI or a release (it did,
-  23 Oct 2026). Keep PLAYWRIGHT in step with the image tag in ci.yml and release.yml.
+  23 Oct 2026). playwright-core comes from npm ci: keep its exact version in
+  package.json in step with the image tag in ci.yml and release.yml, whose WebKit it
+  expects.
 
 runs:
   using: composite
@@ -32,10 +34,3 @@ runs:
         tar -xJf /tmp/ffmpeg.tar.xz -C /opt/ffmpeg --strip-components=1
         echo /opt/ffmpeg/bin >> "$GITHUB_PATH"
         /opt/ffmpeg/bin/ffmpeg -hide_banner -version | head -1
-
-    # The image's WebKit (in PLAYWRIGHT_BROWSERS_PATH) is the one this version expects.
-    - name: playwright-core
-      shell: bash
-      env:
-        PLAYWRIGHT: 1.64.1
-      run: npm i --no-save "playwright-core@$PLAYWRIGHT"
