@@ -72,7 +72,7 @@ export async function ab(args) {
   const names = (args[0] ?? '').split(',').filter(Boolean)
   const ref = flag('base')
   if (!names.length || args[0].startsWith('--')) return fail('Name the scenarios to compare.')
-  if (names.length === 1 && names[0] === 'bundle' && ref) return (await import('./bundle.mjs')).abBundle(ref)
+  if (names.length === 1 && names[0] === 'bundle') return ref ? (await import('./bundle.mjs')).abBundle(ref) : fail('--base <git-ref> is required.')
   if (names.some((name) => !SCENARIOS[name])) return fail(`Scenarios: ${Object.keys(SCENARIOS).join(', ')}.`)
   if (!ref) return fail('--base <git-ref> is required.')
   const runs = Number(flag('runs', DEFAULT_RUNS))
