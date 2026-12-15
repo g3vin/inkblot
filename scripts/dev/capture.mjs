@@ -68,6 +68,11 @@ async function capture(surface, theme, viewport) {
     const run = await preparePage(page, surface, { variant, theme })
     await run(surface.steps)
     await page.waitForTimeout(surface.settle ?? 600)
+    // A pop-up's opening animation can outlast the settle on a busy machine, and a
+    // frame mid-animation draws its text differently: shoot once every finite one is done.
+    const settled = () =>
+      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)
+    await page.waitForFunction(settled, null, { timeout: 5000 }).catch(() => {})
     const shot = surface.shot ?? {}
     const file = path.join(outDir, `${name}.png`)
     if (shot.clip) await page.locator(shot.clip).first().screenshot({ path: file, timeout: 5000 })
