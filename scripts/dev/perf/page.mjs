@@ -37,7 +37,9 @@ export const SEED = makeSeed()
 
 /** `npm run dev` on `port` (or `vite preview` of the build in `outDir`), resolved once it answers; `stop()` ends it. */
 export async function startDev(port, cwd = repo, outDir) {
-  const command = outDir ? ['exec', '--', 'vite', 'preview', '--outDir', outDir] : ['run', 'dev', '--']
+  // ab serves both builds from one tree, which Vite's lock against a second preview of a
+  // project refuses: the two servers share nothing but the config.
+  const command = outDir ? ['exec', '--', 'vite', 'preview', '--outDir', outDir, '--bypass-lock'] : ['run', 'dev', '--']
   const child = spawn('npm', [...command, '--port', String(port), '--strictPort'], { cwd, stdio: 'ignore', detached: true })
   const stop = () => { try { process.kill(-child.pid) } catch { /* already gone */ } }
   // Node runs no 'exit' handlers on a signal, and the server is detached: end it here too.
