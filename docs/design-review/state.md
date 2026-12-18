@@ -49,6 +49,33 @@ can antialias a few pixels differently between runs, which is why `compare.mjs` 
 (another session's perf runs, or the Mac sleeping) steps time out, and a timed-out step
 reads as a failure.
 
+## Visual check in CI
+
+CI's `visual` job captures every surface at the base and at the head in the Playwright
+image (Chromium only, sharded by theme), then runs `compare.mjs base head --strict
+--intended …`. The base is a PR's base sha, a manual run's `base` input, or else the
+head's parent; its capture uses the base's own scripts and is cached by its sha. The
+diff board (before, after and diff of each changed screenshot) is the `visual-diff`
+artifact, and its summary is on the run's page.
+
+A screenshot taken under load can catch a page a moment early, so a capture job retakes
+both sides of each screenshot that changed, up to twice, and keeps the retakes: a change
+counts only if it persists. The summary says how many were retaken and which settled
+("Retaken: 3, settled: 1 (…)"); a surface that settles often has a step to fix, by waiting
+for a real condition (`waitFor`) rather than for longer.
+
+Every screenshot the head's catalogue expects (`capture.mjs --shots`) must exist after
+the retakes: one the head lacks is listed as **uncaptured** in the report and fails the
+job whatever `visual-intended.txt` says, so a surface that times out on both sides is
+never silently skipped. A step that waits on slow work gets a `timeout` that fits it
+(map-planet's globe surface is generated on the CPU and takes tens of seconds on a busy
+runner). The base is cached only when every one of its screenshots was captured.
+
+The job fails when a surface changed (or gained or lost a screenshot) and the change
+doesn't list it in [`design-review/visual-intended.txt`](../../design-review/visual-intended.txt):
+one surface id or glob per line, `#` for the reason. Only the lines the change adds
+count, so an old line never excuses a later change and the file never needs clearing.
+
 ## Coverage
 
 Everything in `surfaces.json`, by the family it's filed under (the audit regroups

@@ -11,6 +11,7 @@
  *   node scripts/dev/capture.mjs --only 'sheet-*'       # some surfaces (a glob on the id)
  *   node scripts/dev/capture.mjs --variant modals:B     # opens the app with ?variant=modals:B
  *   node scripts/dev/capture.mjs --list                 # the catalogue, nothing captured
+ *   node scripts/dev/capture.mjs --shots                # the screenshots a run would write
  *
  * Writes design-review/out/<run>/<surface>-<theme>-<viewport>.png, a <surface>-menu.json
  * for a surface that pops up a native menu (the browser can't draw one), and
@@ -18,7 +19,7 @@
  *
  * Options: --run <name>, --only <glob> (repeatable, or comma-separated), --variant
  * <family>:<id>, --themes light,dark,midnight, --viewports desktop,ipad, --jobs <n> (default 4),
- * --scale <n> (device pixels, default 1), --list. Environment: BASE_URL (default
+ * --scale <n> (device pixels, default 1), --list, --shots. Environment: BASE_URL (default
  * http://localhost:5173), CHROMIUM (a Chromium binary, if Playwright's own is not
  * installed).
  *
@@ -38,9 +39,21 @@ const surfaces = pick(globs)
 const themes = opts('themes').length ? opts('themes') : THEMES
 const viewports = opts('viewports').length ? opts('viewports') : Object.keys(VIEWPORTS)
 
+const jobs = []
+for (const surface of surfaces) {
+  for (const viewport of viewports) {
+    if (surface.viewports && !surface.viewports.includes(viewport)) continue
+    for (const theme of themes) jobs.push([surface, theme, viewport])
+  }
+}
+
 if (args.includes('--list')) {
   for (const s of surfaces) console.log(`${s.id.padEnd(36)} ${s.family.padEnd(16)} ${s.title}`)
   console.log(`${surfaces.length} surfaces; ${catalogue.unreachable.length} listed as unreachable`)
+  process.exit(0)
+}
+if (args.includes('--shots')) {
+  for (const [s, t, v] of jobs) console.log(`${s.id}-${t}-${v}`)
   process.exit(0)
 }
 
@@ -86,14 +99,6 @@ async function capture(surface, theme, viewport) {
     return { surface: surface.id, theme, viewport, ok: false, error: process.env.DEBUG ? error.message : error.message.split('\n')[0], errors }
   } finally {
     await context.close()
-  }
-}
-
-const jobs = []
-for (const surface of surfaces) {
-  for (const viewport of viewports) {
-    if (surface.viewports && !surface.viewports.includes(viewport)) continue
-    for (const theme of themes) jobs.push([surface, theme, viewport])
   }
 }
 

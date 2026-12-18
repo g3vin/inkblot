@@ -36,9 +36,12 @@ export function cli(args = process.argv.slice(2)) {
   return { args, opt, opts }
 }
 
+/** A surface-id glob (`*` and `?`) as a whole-string RegExp. */
+export const globRegExp = (glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`)
+
 /** The surfaces whose id matches one of the globs (all of them with none). */
 export function pick(globs) {
-  const res = globs.map((g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`))
+  const res = globs.map(globRegExp)
   return catalogue.surfaces.filter((s) => !res.length || res.some((re) => re.test(s.id)))
 }
 
@@ -76,6 +79,15 @@ export async function preparePage(page, surface, { variant, theme } = {}) {
   const seed = theme === 'midnight' ? withPreference(surface.seed, 'inkblot-theme', theme) : surface.seed
   if (seed) await page.addInitScript((value) => { window.__ibMockSeed = value }, seed)
   await page.addInitScript({ content: mock })
+  // The review is of the Mac app wherever it runs (CI captures on Linux): the app reads the
+  // platform for its shortcuts (⌘K, which the steps press) and its window controls.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }))
+  // Refused, as a webview may: a locked pointer moves by deltas Chromium makes up as the
+  // lock engages (on Linux, not on a Mac), so whatever follows it (the ink wheel's middle
+  // dot) would land somewhere new each run. Unlocked, it sits where a `pointer` step put it.
+  await page.addInitScript(() => {
+    Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('Refused by the capture', 'NotAllowedError'))
+  })
   await page.addInitScript(() => {
     addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style')
@@ -123,6 +135,13 @@ async function step(page, s, appUrl) {
   if (s.dblclick) return loc(s.dblclick).dblclick({ timeout: 5000 })
   if (s.rightclick) return loc(s.rightclick).click({ button: 'right', timeout: 5000 })
   if (s.hover) return loc(s.hover).hover({ timeout: 5000 })
+  // The mouse to the middle of an element's box, which needn't be visible or hit (a ring's
+  // zero-size centre), so whatever follows the pointer starts from a known place.
+  if (s.pointer) {
+    const box = await page.locator(s.pointer).first().boundingBox({ timeout: 5000 })
+    if (!box) throw new Error(`${s.pointer} has no box`)
+    return page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  }
   if (s.focus) return loc(s.focus).focus({ timeout: 5000 })
   if (s.fill) return loc(s.fill).fill(s.value ?? '', { timeout: 5000 })
   if (s.press) return page.keyboard.press(s.press)
