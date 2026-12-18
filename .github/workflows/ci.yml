@@ -104,11 +104,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Restored here and saved below only when every base screenshot was captured, so a
+      # gap is never cached.
       - id: cache
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: design-review/out/base
-          key: visual-base-v2-playwright-1.64.1-${{ needs.visual-base.outputs.sha }}-${{ matrix.theme }}-${{ matrix.viewport }}
+          key: visual-base-v3-playwright-1.64.1-${{ needs.visual-base.outputs.sha }}-${{ matrix.theme }}-${{ matrix.viewport }}
       # Always checked out (it takes seconds); its packages are installed only when it
       # captures: on a cache miss, or to retake a screenshot.
       - uses: actions/checkout@v7
@@ -116,6 +118,7 @@ jobs:
           ref: ${{ needs.visual-base.outputs.sha }}
           path: base-tree
       - name: Capture the base (unless cached) and the head, then retake what changed
+        id: capture
         shell: bash
         env:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
@@ -125,28 +128,34 @@ jobs:
           mv base-tree "$base_tree"
           install_base() { [ -d "$base_tree/node_modules" ] || (cd "$base_tree" && npm ci --no-audit --no-fund); }
           # capture <tree> <run> [capture.mjs options]: serve a tree's app and capture it with
-          # that tree's own scripts. A surface that fails to capture is left out, and
-          # compare.mjs counts the gap as a change.
+          # that tree's own scripts; returns non-zero if a surface failed to capture, which
+          # is left out (compare.mjs counts the gap as a change, or as uncaptured).
           capture() {
-            local tree=$1 run=$2; shift 2
+            local tree=$1 run=$2 status=0; shift 2
             (cd "$tree" && exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort) &
             server=$!
             node -e 'const end = Date.now() + 120000; const up = () => fetch(process.env.BASE_URL).then(() => {}, (e) => Date.now() < end ? new Promise((r) => setTimeout(r, 500)).then(up) : (console.error("Vite never answered:", e.cause ?? e), process.exit(1))); up()'
-            (cd "$tree" && node scripts/dev/capture.mjs --run "$run" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3 "$@") || echo "::warning::Some $run surfaces failed to capture"
+            (cd "$tree" && node scripts/dev/capture.mjs --run "$run" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3 "$@") || { status=1; echo "::warning::Some $run surfaces failed to capture"; }
             kill "$server"; wait "$server" || true
+            return $status
           }
-          # The screenshots that differ between base and head, or that only one of them has.
+          # The screenshots the head must have (the visual job fails on one it lacks).
+          expected="$RUNNER_TEMP/expected.txt"
+          node scripts/dev/capture.mjs --shots --themes "$THEME" --viewports "$VIEWPORT" > "$expected"
+          # The screenshots that differ between base and head, that only one of them has, or
+          # that the head lacks.
           changed() {
-            node scripts/dev/compare.mjs base head --intended /dev/null > /dev/null
-            node -p 'const r = require("./design-review/out/compare/base--head/report.json"); [...r.rows.map((row) => row.name.replace(/\.png$/, "")), ...r.onlyInA, ...r.onlyInB].join("\n")'
+            node scripts/dev/compare.mjs base head --intended /dev/null --expected "$expected" > /dev/null
+            node -p 'const r = require("./design-review/out/compare/base--head/report.json"); [...r.rows.map((row) => row.name.replace(/\.png$/, "")), ...r.onlyInA, ...r.onlyInB, ...r.uncaptured].join("\n")'
           }
           if [ "$CACHE_HIT" != true ]; then
             install_base
-            capture "$base_tree" base
+            # Cached (by the step after this one) only if nothing failed.
+            if capture "$base_tree" base; then echo "base-complete=true" >> "$GITHUB_OUTPUT"; fi
             mkdir -p design-review/out
             mv "$base_tree/design-review/out/base" design-review/out/base
           fi
-          capture . head
+          capture . head || true
           # A screenshot taken under load can catch a page a moment early. Retake both sides of
           # each changed one, up to twice, and keep the retakes: a change only counts if it
           # persists. The visual job reports what was retaken (state.md → "Visual check in CI").
@@ -157,9 +166,9 @@ jobs:
             echo "Retake $round: $ids"
             install_base
             rm -rf "$base_tree/design-review/out/retake" design-review/out/retake
-            capture "$base_tree" retake --only "$ids"
+            capture "$base_tree" retake --only "$ids" || true
             cp "$base_tree"/design-review/out/retake/*.png design-review/out/base/ 2> /dev/null || true
-            capture . retake --only "$ids"
+            capture . retake --only "$ids" || true
             cp design-review/out/retake/*.png design-review/out/head/ 2> /dev/null || true
             still=$(changed)
           done
@@ -167,6 +176,11 @@ jobs:
           for shot in $first; do
             if grep -qx "$shot" <<< "$still"; then echo "$shot persisted"; else echo "$shot settled"; fi
           done > "design-review/out/retakes/$THEME-$VIEWPORT.txt"
+      - if: steps.cache.outputs.cache-hit != 'true' && steps.capture.outputs.base-complete == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: design-review/out/base
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v7
         with:
           name: visual-${{ matrix.theme }}-${{ matrix.viewport }}
@@ -208,7 +222,9 @@ jobs:
             | tee -a "$GITHUB_STEP_SUMMARY"
           git diff --no-color "$BASE_SHA" HEAD -- design-review/visual-intended.txt \
             | sed -n '/^+++/d; s/^+//p' > "$RUNNER_TEMP/visual-intended.txt"
-          node scripts/dev/compare.mjs base head --strict --intended "$RUNNER_TEMP/visual-intended.txt"
+          # Every shard's list, so a shard whose artifact never arrived fails here too.
+          node scripts/dev/capture.mjs --shots > "$RUNNER_TEMP/visual-expected.txt"
+          node scripts/dev/compare.mjs base head --strict --intended "$RUNNER_TEMP/visual-intended.txt" --expected "$RUNNER_TEMP/visual-expected.txt"
       - if: always()
         run: cat design-review/out/compare/base--head/report.md >> "$GITHUB_STEP_SUMMARY" || true
       - if: always()

@@ -24,6 +24,11 @@
  * design-review/visual-intended.txt (see docs/design-review/state.md → "Visual check in CI").
  * The before and after of each changed screenshot are copied beside the report, so the
  * board can be uploaded on its own.
+ *
+ * --expected <file> names the screenshots the second run must have, one per line
+ * (`capture.mjs --shots` prints them). One it lacks is uncaptured: listed apart, never
+ * compared or excused by --intended, and --strict fails on it, so a surface that failed
+ * to capture on both sides can't pass unseen.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,7 +44,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`)
   return i >= 0 ? args[i + 1] : fallback
 }
-const [runA, runB] = args.filter((a, i) => !a.startsWith('--') && !['--threshold', '--noise', '--intended'].includes(args[i - 1]))
+const [runA, runB] = args.filter((a, i) => !a.startsWith('--') && !['--threshold', '--noise', '--intended', '--expected'].includes(args[i - 1]))
 if (!runA || !runB) {
   console.error('Usage: node scripts/dev/compare.mjs <run-a> <run-b> [--threshold 0.1] [--strict]')
   process.exit(2)
@@ -56,7 +61,11 @@ fs.mkdirSync(path.join(reportDir, 'diff'), { recursive: true })
 const pngs = (dir) => new Set(fs.readdirSync(dir).filter((f) => f.endsWith('.png')))
 const inA = pngs(dirA)
 const inB = pngs(dirB)
-const names = [...new Set([...inA, ...inB])].sort()
+const expectedFile = opt('expected')
+const uncaptured = expectedFile
+  ? [...new Set(fs.readFileSync(expectedFile, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean))].filter((shot) => !inB.has(`${shot}.png`)).sort()
+  : []
+const names = [...new Set([...inA, ...inB])].filter((name) => !uncaptured.includes(name.replace(/\.png$/, ''))).sort()
 const threshold = Number(opt('threshold', 0.1))
 // WebGL views (the globe, 3D maps) can antialias a handful of pixels differently from
 // run to run. A change no bigger than this share of the screenshot counts as noise.
@@ -103,7 +112,7 @@ const changedSurfaces = intended ? surfaces([...changed, ...missing]) : surfaces
 // Matched against the ids themselves, not the catalogue, so a removed surface can be listed too.
 const intendedRes = (intended ?? []).map(globRegExp)
 const unintended = intended ? changedSurfaces.filter((id) => !intendedRes.some((re) => re.test(id))) : []
-const summary = { a: runA, b: runB, threshold, noise, noisy, compared: compared.length, same, changed: changed.length, rows: changed, onlyInA: onlyIn('only-a'), onlyInB: onlyIn('only-b'), changedSurfaces, intended, unintended }
+const summary = { a: runA, b: runB, threshold, noise, noisy, compared: compared.length, same, changed: changed.length, rows: changed, onlyInA: onlyIn('only-a'), onlyInB: onlyIn('only-b'), uncaptured, changedSurfaces, intended, unintended }
 fs.writeFileSync(path.join(reportDir, 'report.json'), `${JSON.stringify(summary, null, 2)}\n`)
 
 const md = [
@@ -112,6 +121,7 @@ const md = [
   `${compared.length} screenshots compared at threshold ${threshold}: ${changed.length} changed, ${same} identical${noisy.length ? `, ${noisy.length} within the ${noise}% noise floor (${noisy.join(', ')})` : ''}.`,
   ...(summary.onlyInA.length ? [`${summary.onlyInA.length} only in ${runA} (see report.json).`] : []),
   ...(summary.onlyInB.length ? [`${summary.onlyInB.length} only in ${runB}: ${summary.onlyInB.join(', ')}.`] : []),
+  ...(expectedFile ? [uncaptured.length ? `**Uncaptured** (${uncaptured.length}): ${uncaptured.join(', ')}.` : `Uncaptured: 0 of the ${runB} run's expected screenshots.`] : []),
   '',
   ...(intended
     ? [
@@ -156,6 +166,7 @@ fs.writeFileSync(path.join(reportDir, 'index.html'), html)
 console.log(md)
 console.log(`Report: ${path.relative(repo, reportDir)}/index.html`)
 if (flag('strict')) {
-  if (intended ? unintended.length : changed.length || summary.onlyInB.length) process.exitCode = 1
+  if (uncaptured.length || (intended ? unintended.length : changed.length || summary.onlyInB.length)) process.exitCode = 1
+  if (uncaptured.length) console.error(`\nThese screenshots were never captured in ${runB}: ${uncaptured.join(', ')}`)
   if (unintended.length) console.error(`\nThese surfaces changed but ${intendedFile} doesn't list them: ${unintended.join(', ')}`)
 }

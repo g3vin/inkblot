@@ -64,6 +64,13 @@ counts only if it persists. The summary says how many were retaken and which set
 ("Retaken: 3, settled: 1 (…)"); a surface that settles often has a step to fix, by waiting
 for a real condition (`waitFor`) rather than for longer.
 
+Every screenshot the head's catalogue expects (`capture.mjs --shots`) must exist after
+the retakes: one the head lacks is listed as **uncaptured** in the report and fails the
+job whatever `visual-intended.txt` says, so a surface that times out on both sides is
+never silently skipped. A step that waits on slow work gets a `timeout` that fits it
+(map-planet's globe surface is generated on the CPU and takes tens of seconds on a busy
+runner). The base is cached only when every one of its screenshots was captured.
+
 The job fails when a surface changed (or gained or lost a screenshot) and the change
 doesn't list it in [`design-review/visual-intended.txt`](../../design-review/visual-intended.txt):
 one surface id or glob per line, `#` for the reason. Only the lines the change adds
