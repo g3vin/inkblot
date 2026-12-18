@@ -9,7 +9,7 @@
  *     that opens anything but the mock is refused
  */
 import { readFileSync } from 'node:fs'
-import { checkManifest, renderPage } from '../../scripts/dev/gallery/build.mjs'
+import { captureSource, checkManifest, renderPage } from '../../scripts/dev/gallery/build.mjs'
 import { susScore, toRatings } from '../../scripts/dev/gallery/ratings.mjs'
 import { ok } from './assert.mjs'
 
@@ -67,3 +67,11 @@ ok(refuses({ ...manifest, variants: [manifest.variants[0], { ...manifest.variant
 ok(refuses({ ...manifest, variants: [manifest.variants[0], { ...manifest.variants[1], id: 'light' }] }), 'manifest: two variants with one id are refused')
 ok(refuses({ ...manifest, variants: [manifest.variants[0]] }), 'manifest: one variant is no comparison')
 ok(!refuses(JSON.parse(readFileSync(new URL('../../scripts/dev/gallery/example.json', import.meta.url), 'utf8'))), 'manifest: gallery/example.json passes')
+
+// A published gallery may carry only screenshots from design-review/out/.
+const outside = (from, file) => { try { captureSource(from, file); return false } catch { return true } }
+const repoRoot = new URL('../../', import.meta.url).pathname
+ok(!outside(repoRoot, 'design-review/out/gallery-dry/editor-text-light-desktop.png'), 'a capture under design-review/out/ is read')
+ok(outside(repoRoot, 'package.json'), 'a file outside design-review/out/ is refused')
+ok(outside(repoRoot + 'design-review/out', '../../../../.ssh/id_ed25519'), 'a path that climbs out of design-review/out/ is refused')
+ok(outside(repoRoot, 'design-review/outside.png'), 'a sibling that only shares the prefix is refused')

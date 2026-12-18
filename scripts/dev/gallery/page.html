@@ -163,6 +163,8 @@ ol li{padding:14px 0;border-top:1px solid var(--rule)}
       navigator.clipboard?.writeText(b.dataset.url).then(() => { b.textContent = 'Copied' }, () => { b.textContent = 'Select it' })
       return
     }
+    // Until the saved ratings arrive, a choice made now would overwrite them.
+    if (!loaded) { status('Still loading your ratings: try again in a moment.'); return }
     if (b.dataset.pick) {
       docs.pick.choice.variant = b.dataset.pick
       paint(); save('pick', 'choice'); return
@@ -185,6 +187,7 @@ ol li{padding:14px 0;border-top:1px solid var(--rule)}
     else if (el.id.startsWith('n-')) target = ['scores', el.id.slice(2), 'notes']
     else if (el.id.startsWith('t-')) target = ['seq', el.id.slice(2), 'notes']
     if (!target) return
+    if (!loaded) { status('Still loading your ratings: what you type now won’t save.'); return }
     const [col, id, field] = target
     docs[col][id] = { ...docs[col][id], [field]: el.value }
     clearTimeout(timers[el.id])
@@ -198,7 +201,8 @@ ol li{padding:14px 0;border-top:1px solid var(--rule)}
     db = handle
     const read = async (col) => (await db.collection(col).get()).docs.forEach((d) => { if (d.exists) docs[col][d.id] = { ...d.data() } })
     await Promise.all(['scores', 'seq', 'pick', 'sus'].map(read))
-    if (!Array.isArray(docs.sus.answers?.items)) docs.sus.answers = { items: Array(10).fill(null) }
+    const items = Array.isArray(docs.sus.answers?.items) ? docs.sus.answers.items : []
+    docs.sus.answers = { ...docs.sus.answers, items: Array.from({ length: 10 }, (_, i) => items[i] ?? null) }
     loaded = true
     clearTimeout(late)
     status('Your ratings save as you go.')

@@ -21,6 +21,7 @@ import { SUS_ITEMS } from './ratings.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const ID = /^[a-z0-9-]+$/
+const CAPTURES = path.resolve(here, '../../../design-review/out')
 const DEV_URL = 'http://localhost:5173'
 
 /** Throws on the first thing a page would render wrongly or a pull couldn't match. */
@@ -61,6 +62,16 @@ export function renderPage(manifest, srcOf) {
   return page.replace('__GALLERY__', () => json).replace('__TITLE__', () => data.title.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`))
 }
 
+/**
+ * Where a capture is read from. A gallery is published, so it may hold only screenshots
+ * capture.mjs wrote of the mock: a path outside design-review/out/ is refused.
+ */
+export function captureSource(from, file) {
+  const source = path.resolve(from, file)
+  if (!source.startsWith(CAPTURES + path.sep)) throw new Error(`manifest: ${file} is not under design-review/out/`)
+  return source
+}
+
 /** Writes the page and its captures; returns the files to publish, `{ as, path }`. */
 export function buildGallery(manifestPath, outDir) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
@@ -71,7 +82,7 @@ export function buildGallery(manifestPath, outDir) {
   const srcOf = (v, c, i) => {
     const as = `shots/${v.id}-${i + 1}${path.extname(c.file)}`
     const target = path.join(outDir, as)
-    fs.copyFileSync(path.resolve(from, c.file), target)
+    fs.copyFileSync(captureSource(from, c.file), target)
     files.push({ as, path: target })
     return as
   }
