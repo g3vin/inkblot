@@ -58,6 +58,12 @@ head's parent; its capture uses the base's own scripts and is cached by its sha.
 diff board (before, after and diff of each changed screenshot) is the `visual-diff`
 artifact, and its summary is on the run's page.
 
+A screenshot taken under load can catch a page a moment early, so a capture job retakes
+both sides of each screenshot that changed, up to twice, and keeps the retakes: a change
+counts only if it persists. The summary says how many were retaken and which settled
+("Retaken: 3, settled: 1 (…)"); a surface that settles often has a step to fix, by waiting
+for a real condition (`waitFor`) rather than for longer.
+
 The job fails when a surface changed (or gained or lost a screenshot) and the change
 doesn't list it in [`design-review/visual-intended.txt`](../../design-review/visual-intended.txt):
 one surface id or glob per line, `#` for the reason. Only the lines the change adds

@@ -109,42 +109,71 @@ jobs:
         with:
           path: design-review/out/base
           key: visual-base-v2-playwright-1.64.1-${{ needs.visual-base.outputs.sha }}-${{ matrix.theme }}-${{ matrix.viewport }}
-      - if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@v7
+      # Always checked out (it takes seconds); its packages are installed only when it
+      # captures: on a cache miss, or to retake a screenshot.
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.visual-base.outputs.sha }}
           path: base-tree
-      - if: steps.cache.outputs.cache-hit != 'true'
-        working-directory: base-tree
-        run: npm ci
-      - name: Capture the base (unless cached) and the head
+      - name: Capture the base (unless cached) and the head, then retake what changed
         shell: bash
         env:
           CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
         run: |
-          # Serve a tree's app and capture it with that tree's own scripts. A surface that
-          # fails to capture is left out, and compare.mjs counts the gap as a change.
+          # Out of the head's tree before Vite serves it, which scans every page under its root.
+          base_tree="$RUNNER_TEMP/base-tree"
+          mv base-tree "$base_tree"
+          install_base() { [ -d "$base_tree/node_modules" ] || (cd "$base_tree" && npm ci --no-audit --no-fund); }
+          # capture <tree> <run> [capture.mjs options]: serve a tree's app and capture it with
+          # that tree's own scripts. A surface that fails to capture is left out, and
+          # compare.mjs counts the gap as a change.
           capture() {
-            (cd "$1" && exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort) &
+            local tree=$1 run=$2; shift 2
+            (cd "$tree" && exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort) &
             server=$!
             node -e 'const end = Date.now() + 120000; const up = () => fetch(process.env.BASE_URL).then(() => {}, (e) => Date.now() < end ? new Promise((r) => setTimeout(r, 500)).then(up) : (console.error("Vite never answered:", e.cause ?? e), process.exit(1))); up()'
-            (cd "$1" && node scripts/dev/capture.mjs --run "$2" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3) || echo "::warning::Some $2 surfaces failed to capture"
+            (cd "$tree" && node scripts/dev/capture.mjs --run "$run" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3 "$@") || echo "::warning::Some $run surfaces failed to capture"
             kill "$server"; wait "$server" || true
           }
+          # The screenshots that differ between base and head, or that only one of them has.
+          changed() {
+            node scripts/dev/compare.mjs base head --intended /dev/null > /dev/null
+            node -p 'const r = require("./design-review/out/compare/base--head/report.json"); [...r.rows.map((row) => row.name.replace(/\.png$/, "")), ...r.onlyInA, ...r.onlyInB].join("\n")'
+          }
           if [ "$CACHE_HIT" != true ]; then
-            capture base-tree base
+            install_base
+            capture "$base_tree" base
             mkdir -p design-review/out
-            mv base-tree/design-review/out/base design-review/out/base
-            # Out of the head's tree before Vite serves it, which scans every page under its root.
-            rm -rf base-tree
+            mv "$base_tree/design-review/out/base" design-review/out/base
           fi
           capture . head
+          # A screenshot taken under load can catch a page a moment early. Retake both sides of
+          # each changed one, up to twice, and keep the retakes: a change only counts if it
+          # persists. The visual job reports what was retaken (state.md → "Visual check in CI").
+          first=$(changed); still=$first
+          for round in 1 2; do
+            [ -n "$still" ] || break
+            ids=$(sed "s/-$THEME-$VIEWPORT\$//" <<< "$still" | sort -u | paste -sd, -)
+            echo "Retake $round: $ids"
+            install_base
+            rm -rf "$base_tree/design-review/out/retake" design-review/out/retake
+            capture "$base_tree" retake --only "$ids"
+            cp "$base_tree"/design-review/out/retake/*.png design-review/out/base/ 2> /dev/null || true
+            capture . retake --only "$ids"
+            cp design-review/out/retake/*.png design-review/out/head/ 2> /dev/null || true
+            still=$(changed)
+          done
+          mkdir -p design-review/out/retakes
+          for shot in $first; do
+            if grep -qx "$shot" <<< "$still"; then echo "$shot persisted"; else echo "$shot settled"; fi
+          done > "design-review/out/retakes/$THEME-$VIEWPORT.txt"
       - uses: actions/upload-artifact@v7
         with:
           name: visual-${{ matrix.theme }}-${{ matrix.viewport }}
           path: |
             design-review/out/base/*.png
             design-review/out/head/*.png
+            design-review/out/retakes/*.txt
           retention-days: 3
 
   visual:
@@ -171,7 +200,12 @@ jobs:
           merge-multiple: true
           path: design-review/out
       - name: Compare
+        shell: bash
         run: |
+          # The capture jobs' retakes: a settled screenshot changed at first and not on a retake.
+          { cat design-review/out/retakes/*.txt 2> /dev/null || true; } \
+            | awk 'NF { n++ } $2 == "settled" { s++; names = names (names ? ", " : " (") $1 } END { printf "Retaken: %d, settled: %d%s.\n\n", n, s, names ? names ")" : "" }' \
+            | tee -a "$GITHUB_STEP_SUMMARY"
           git diff --no-color "$BASE_SHA" HEAD -- design-review/visual-intended.txt \
             | sed -n '/^+++/d; s/^+//p' > "$RUNNER_TEMP/visual-intended.txt"
           node scripts/dev/compare.mjs base head --strict --intended "$RUNNER_TEMP/visual-intended.txt"
