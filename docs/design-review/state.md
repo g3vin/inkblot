@@ -52,7 +52,7 @@ reads as a failure.
 ## Visual check in CI
 
 CI's `visual` job captures every surface at the base and at the head in the Playwright
-image (Chromium only, sharded by theme), then runs `compare.mjs base head --strict
+image (Chromium only, sharded by theme × viewport), then runs `compare.mjs base head --strict
 --intended …`. The base is a PR's base sha, a manual run's `base` input, or else the
 head's parent; its capture uses the base's own scripts and is cached by its sha. The
 diff board (before, after and diff of each changed screenshot) is the `visual-diff`
