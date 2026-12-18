@@ -1,0 +1,27 @@
+{
+  "title": "Editor: light or midnight",
+  "surface": "editor-text",
+  "question": "Which room would you rather write in for an hour? Two themes of the editor stand in for two variants.",
+  "variants": [
+    {
+      "id": "light",
+      "label": "Light",
+      "about": "The editor with a chapter open, in the light theme.",
+      "open": "/?mock",
+      "how": "Settings, Appearance: Light.",
+      "captures": [{ "file": "../../../design-review/out/gallery-dry/editor-text-light-desktop.png", "caption": "Desktop, 1400 by 900" }]
+    },
+    {
+      "id": "midnight",
+      "label": "Midnight",
+      "about": "The same chapter in the midnight theme.",
+      "open": "/?mock",
+      "how": "Settings, Appearance: Midnight.",
+      "captures": [{ "file": "../../../design-review/out/gallery-dry/editor-text-midnight-desktop.png", "caption": "Desktop, 1400 by 900" }]
+    }
+  ],
+  "tasks": [
+    { "id": "open-chapter", "task": "Open Chapter two and add a sentence at its end." },
+    { "id": "find-word", "task": "Find every “thirteen” in Chapter one." }
+  ]
+}

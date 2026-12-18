@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A design rating gallery for one screen of a writing app: each variant shows its screenshots and how to open it, with a score from 1 to 5, notes and a final pick. A second form records task ease (SEQ, 1 to 7) and the ten-item System Usability Scale with its score. Quiet white pages, large captures, serif titles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161412);--well:light-dark(#f3f2ee,#1f1d1a);--ink:light-dark(#1b1a17,#ece9e2);--muted:light-dark(#66625a,#a39e94);--rule:light-dark(#e3e0d9,#34302a);--accent:light-dark(#2f4fd0,#8ea4ff);--on:light-dark(#fff,#10131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-bottom:1px solid var(--rule)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:8px}
+h3{font-size:24px}
+p{margin:.4em 0;max-width:68ch}
+.muted{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:20px}
+nav a,a{color:var(--accent)}
+#status{font-size:14px;color:var(--muted);margin-top:12px}
+.variant{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-block:clamp(24px,3vw,40px)}
+.variant+.variant{border-top:1px solid var(--rule)}
+@media(max-width:860px){.variant{grid-template-columns:minmax(0,1fr)}}
+.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}
+figure{margin:0;flex:0 0 100%;scroll-snap-align:start}
+figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:var(--well)}
+figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.open{display:flex;gap:8px;align-items:center;margin:14px 0;background:var(--well);border-radius:8px;padding:6px 6px 6px 12px}
+.open code{flex:1;font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--rule);background:var(--bg);border-radius:8px;min-height:44px;min-width:44px;padding:0 12px}
+button:hover{border-color:var(--muted)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rate{display:inline-block;margin:6px 0}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-top:4px}
+label{display:block;font-weight:500;margin-top:16px}
+textarea{display:block;width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:inherit;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px;min-height:88px;margin-top:6px;resize:vertical}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+ol{padding-left:1.4em;margin:16px 0}
+ol li{padding:14px 0;border-top:1px solid var(--rule)}
+.task{padding:16px 0;border-top:1px solid var(--rule)}
+.big{font-family:Literata,Georgia,serif;font-size:clamp(40px,6vw,64px);line-height:1;color:var(--accent)}
+.sus{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.sus{grid-template-columns:minmax(0,1fr)}}
+.board{position:sticky;top:24px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 id="title"></h1>
+  <p id="question" class="muted"></p>
+  <nav class="scroll"><a href="#variants">Variants</a><a href="#pick">Pick</a><a href="#usability">Usability</a></nav>
+  <p id="status">Connecting to the ratings…</p>
+</div></header>
+<main>
+  <section id="variants" class="band"><div class="wrap" id="list"></div></section>
+  <section id="pick" class="band"><div class="wrap">
+    <h2>Your pick</h2>
+    <p class="muted">The variant to build. Captures are of the in-memory mock, never a real project.</p>
+    <div class="picks" id="picks" role="group" aria-label="Pick a variant"></div>
+    <label for="why">Why this one</label>
+    <textarea id="why" placeholder="What it does better, and what it still needs"></textarea>
+  </div></section>
+  <section id="usability" class="band"><div class="wrap">
+    <h2>Usability</h2>
+    <p class="muted">After trying the tasks in the build: how easy each one was (SEQ), then the System Usability Scale.</p>
+    <div id="tasks"></div>
+    <div class="sus">
+      <div><h3>System Usability Scale</h3><ol id="sus"></ol></div>
+      <div class="board"><div class="big" id="susScore">–</div><p class="muted" id="susNote">Answer all ten for a score out of 100. 68 is average.</p></div>
+    </div>
+  </div></section>
+</main>
+<script type="application/json" id="gallery">__GALLERY__</script>
+<script>
+{
+  const G = JSON.parse(document.getElementById('gallery').textContent)
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+  const SUS = G.sus
+  const scale = (name, n, lo, hi) => `<div class="rate"><div class="scale" role="group" aria-label="${esc(name)}">${
+    Array.from({ length: n }, (_, i) => `<button type="button" data-v="${i + 1}" aria-pressed="false">${i + 1}</button>`).join('')
+  }</div><div class="ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`
+
+  $('title').textContent = G.title
+  $('question').textContent = G.question || ''
+  $('list').innerHTML = G.variants.map((v) => `
+    <article class="variant" id="v-${esc(v.id)}" data-id="${esc(v.id)}">
+      <div class="shots">${v.captures.map((c) => `<figure><img src="${esc(c.src)}" alt="${esc(v.label)}: ${esc(c.caption)}" loading="lazy"><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+      <div>
+        <h3>${esc(v.label)}</h3>
+        <p>${esc(v.about)}</p>
+        <div class="open"><code>${esc(v.url)}</code><button type="button" class="copy" data-url="${esc(v.url)}">Copy</button></div>
+        ${v.how ? `<p class="muted">${esc(v.how)}</p>` : ''}
+        <label id="l-${esc(v.id)}">Score</label>
+        ${scale(`Score for ${v.label}`, 5, 'Wrong direction', 'Ship it')}
+        <label for="n-${esc(v.id)}">Notes</label>
+        <textarea id="n-${esc(v.id)}" placeholder="What works, what doesn't"></textarea>
+      </div>
+    </article>`).join('')
+  $('picks').innerHTML = G.variants.map((v) => `<button type="button" data-pick="${esc(v.id)}" aria-pressed="false">${esc(v.label)}</button>`).join('')
+  $('tasks').innerHTML = (G.tasks || []).map((t) => `
+    <div class="task" data-task="${esc(t.id)}">
+      <p><strong>${esc(t.task)}</strong></p>
+      <p class="muted">Overall, how difficult or easy was this task?</p>
+      ${scale(`Ease of ${t.task}`, 7, 'Very difficult', 'Very easy')}
+      <label for="t-${esc(t.id)}">Notes</label>
+      <textarea id="t-${esc(t.id)}" placeholder="Where it caught you"></textarea>
+    </div>`).join('')
+  $('sus').innerHTML = SUS.map((q, i) => `<li data-sus="${i}"><p>${esc(q)}</p>${scale(`Statement ${i + 1}`, 5, 'Strongly disagree', 'Strongly agree')}</li>`).join('')
+
+  // One local copy per database document; `set` replaces the whole document, so every
+  // write sends the copy, and writes to one document wait for the one before.
+  const docs = { scores: {}, seq: {}, pick: { choice: {} }, sus: { answers: { items: Array(10).fill(null) } } }
+  let db = null
+  let loaded = false
+  const queues = {}
+  const status = (text) => { $('status').textContent = text }
+  function save(col, id) {
+    if (!db || !loaded) return
+    const body = { ...docs[col][id], at: Date.now() }
+    const path = `${col}/${id}`
+    queues[path] = (queues[path] || Promise.resolve()).then(() => db.doc(path).set(body))
+      .then(() => status('Saved.'), (e) => status(`Not saved (${e?.code || 'error'}): try again in a moment.`))
+  }
+  const press = (group, v) => group.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === v)))
+  const susScore = (a) => a.every((x) => Number.isInteger(x)) ? a.reduce((s, x, i) => s + (i % 2 ? 5 - x : x - 1), 0) * 2.5 : null
+  function paintSus() {
+    const s = susScore(docs.sus.answers.items)
+    $('susScore').textContent = s == null ? '–' : String(s)
+    const left = docs.sus.answers.items.filter((x) => x == null).length
+    $('susNote').textContent = s == null ? `${left} of 10 still to answer. 68 is average.` : `Out of 100. 68 is average; above 80 is good.`
+  }
+  function paint() {
+    for (const v of G.variants) {
+      const d = docs.scores[v.id] || {}
+      press(document.querySelector(`[data-id="${CSS.escape(v.id)}"]`), d.score)
+      $(`n-${v.id}`).value = d.notes || ''
+    }
+    for (const t of G.tasks || []) {
+      const d = docs.seq[t.id] || {}
+      press(document.querySelector(`[data-task="${CSS.escape(t.id)}"]`), d.score)
+      $(`t-${t.id}`).value = d.notes || ''
+    }
+    document.querySelectorAll('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === docs.pick.choice.variant)))
+    $('why').value = docs.pick.choice.why || ''
+    docs.sus.answers.items.forEach((x, i) => press(document.querySelector(`[data-sus="${i}"]`), x))
+    paintSus()
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    if (b.classList.contains('copy')) {
+      navigator.clipboard?.writeText(b.dataset.url).then(() => { b.textContent = 'Copied' }, () => { b.textContent = 'Select it' })
+      return
+    }
+    if (b.dataset.pick) {
+      docs.pick.choice.variant = b.dataset.pick
+      paint(); save('pick', 'choice'); return
+    }
+    const v = Number(b.dataset.v)
+    if (!v) return
+    const variant = b.closest('[data-id]'), task = b.closest('[data-task]'), sus = b.closest('[data-sus]')
+    if (variant) { const id = variant.dataset.id; docs.scores[id] = { ...docs.scores[id], score: v }; save('scores', id) }
+    else if (task) { const id = task.dataset.task; docs.seq[id] = { ...docs.seq[id], score: v }; save('seq', id) }
+    else if (sus) { docs.sus.answers.items[Number(sus.dataset.sus)] = v; save('sus', 'answers') }
+    press(b.closest('.scale'), v)
+    paintSus()
+  })
+  // Notes save once typing pauses, not on every key.
+  const timers = {}
+  document.addEventListener('input', (e) => {
+    const el = e.target
+    let target
+    if (el.id === 'why') target = ['pick', 'choice', 'why']
+    else if (el.id.startsWith('n-')) target = ['scores', el.id.slice(2), 'notes']
+    else if (el.id.startsWith('t-')) target = ['seq', el.id.slice(2), 'notes']
+    if (!target) return
+    const [col, id, field] = target
+    docs[col][id] = { ...docs[col][id], [field]: el.value }
+    clearTimeout(timers[el.id])
+    timers[el.id] = setTimeout(() => save(col, id), 700)
+  })
+
+  paint()
+  const late = setTimeout(() => status('The ratings can’t be reached yet; what you enter now may not save.'), 10000)
+  window.claude?.use?.('db').then(async (handle) => {
+    if (!handle) { clearTimeout(late); status('Ratings save only when this page is open on claude.ai and you are signed in.'); return }
+    db = handle
+    const read = async (col) => (await db.collection(col).get()).docs.forEach((d) => { if (d.exists) docs[col][d.id] = { ...d.data() } })
+    await Promise.all(['scores', 'seq', 'pick', 'sus'].map(read))
+    if (!Array.isArray(docs.sus.answers?.items)) docs.sus.answers = { items: Array(10).fill(null) }
+    loaded = true
+    clearTimeout(late)
+    status('Your ratings save as you go.')
+    paint()
+  }).catch((e) => { clearTimeout(late); status(`The ratings could not load (${e?.code || 'error'}).`) })
+}
+</script>
+</body>
+</html>
