@@ -1,0 +1,4 @@
+# Surfaces a change means to redraw, for CI's `visual` job (docs/design-review/state.md →
+# "Visual check in CI"). One surface id or glob per line, as in design-review/surfaces.json;
+# `#` starts a comment, so say why after the id. Only the lines a change adds count, so
+# old lines never excuse a later change and nobody needs to clear them.

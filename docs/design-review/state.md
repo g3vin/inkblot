@@ -49,6 +49,20 @@ can antialias a few pixels differently between runs, which is why `compare.mjs` 
 (another session's perf runs, or the Mac sleeping) steps time out, and a timed-out step
 reads as a failure.
 
+## Visual check in CI
+
+CI's `visual` job captures every surface at the base and at the head in the Playwright
+image (Chromium only, sharded by theme), then runs `compare.mjs base head --strict
+--intended …`. The base is a PR's base sha, a manual run's `base` input, or else the
+head's parent; its capture uses the base's own scripts and is cached by its sha. The
+diff board (before, after and diff of each changed screenshot) is the `visual-diff`
+artifact, and its summary is on the run's page.
+
+The job fails when a surface changed (or gained or lost a screenshot) and the change
+doesn't list it in [`design-review/visual-intended.txt`](../../design-review/visual-intended.txt):
+one surface id or glob per line, `#` for the reason. Only the lines the change adds
+count, so an old line never excuses a later change and the file never needs clearing.
+
 ## Coverage
 
 Everything in `surfaces.json`, by the family it's filed under (the audit regroups

@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      base:
+        description: Commit the visual job compares against (default the head's parent)
+        required: false
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -53,6 +57,132 @@ jobs:
       - run: npm run showcase -- --stills-only
         env:
           SHOWCASE_COMMIT: ${{ github.sha }}
+
+  visual-base:
+    name: Visual (resolve base)
+    # The commit the visual job compares the head with: a PR's base, or the input a manual
+    # run names, or else the head's parent (never a branch tip, which may lack the tooling).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: base
+        env:
+          INPUT_BASE: ${{ inputs.base }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="${INPUT_BASE:-${PR_BASE:-HEAD^}}"
+          echo "sha=$(git rev-parse --verify "$base^{commit}")" >> "$GITHUB_OUTPUT"
+
+  visual-capture:
+    name: Visual capture (${{ matrix.theme }}, ${{ matrix.viewport }})
+    # Sharded by theme and size to keep the wall time down; Chromium only (WebKit stays with the
+    # showcase job). The base is captured with its own scripts and cached by its sha.
+    needs: visual-base
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark, midnight]
+        viewport: [desktop, ipad]
+    env:
+      BASE_SHA: ${{ needs.visual-base.outputs.sha }}
+      THEME: ${{ matrix.theme }}
+      VIEWPORT: ${{ matrix.viewport }}
+      # An address, not localhost, which the container may resolve to an IPv6 it lacks.
+      BASE_URL: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: design-review/out/base
+          key: visual-base-v2-playwright-1.64.1-${{ needs.visual-base.outputs.sha }}-${{ matrix.theme }}-${{ matrix.viewport }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.visual-base.outputs.sha }}
+          path: base-tree
+      - if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: base-tree
+        run: npm ci
+      - name: Capture the base (unless cached) and the head
+        shell: bash
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          # Serve a tree's app and capture it with that tree's own scripts. A surface that
+          # fails to capture is left out, and compare.mjs counts the gap as a change.
+          capture() {
+            (cd "$1" && exec node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort) &
+            server=$!
+            node -e 'const end = Date.now() + 120000; const up = () => fetch(process.env.BASE_URL).then(() => {}, (e) => Date.now() < end ? new Promise((r) => setTimeout(r, 500)).then(up) : (console.error("Vite never answered:", e.cause ?? e), process.exit(1))); up()'
+            (cd "$1" && node scripts/dev/capture.mjs --run "$2" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3) || echo "::warning::Some $2 surfaces failed to capture"
+            kill "$server"; wait "$server" || true
+          }
+          if [ "$CACHE_HIT" != true ]; then
+            capture base-tree base
+            mkdir -p design-review/out
+            mv base-tree/design-review/out/base design-review/out/base
+            # Out of the head's tree before Vite serves it, which scans every page under its root.
+            rm -rf base-tree
+          fi
+          capture . head
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visual-${{ matrix.theme }}-${{ matrix.viewport }}
+          path: |
+            design-review/out/base/*.png
+            design-review/out/head/*.png
+          retention-days: 3
+
+  visual:
+    name: Visual (every changed surface is intended)
+    # Fails on a surface that changed unless the change adds it to
+    # design-review/visual-intended.txt (docs/design-review/state.md → "Visual check in CI").
+    needs: [visual-base, visual-capture]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ needs.visual-base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: visual-*
+          merge-multiple: true
+          path: design-review/out
+      - name: Compare
+        run: |
+          git diff --no-color "$BASE_SHA" HEAD -- design-review/visual-intended.txt \
+            | sed -n '/^+++/d; s/^+//p' > "$RUNNER_TEMP/visual-intended.txt"
+          node scripts/dev/compare.mjs base head --strict --intended "$RUNNER_TEMP/visual-intended.txt"
+      - if: always()
+        run: cat design-review/out/compare/base--head/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: design-review/out/compare/base--head/
+          if-no-files-found: ignore
 
   rust:
     name: Rust (build, tests, parity, generated types)

@@ -36,9 +36,12 @@ export function cli(args = process.argv.slice(2)) {
   return { args, opt, opts }
 }
 
+/** A surface-id glob (`*` and `?`) as a whole-string RegExp. */
+export const globRegExp = (glob) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`)
+
 /** The surfaces whose id matches one of the globs (all of them with none). */
 export function pick(globs) {
-  const res = globs.map((g) => new RegExp(`^${g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`))
+  const res = globs.map(globRegExp)
   return catalogue.surfaces.filter((s) => !res.length || res.some((re) => re.test(s.id)))
 }
 
@@ -76,6 +79,9 @@ export async function preparePage(page, surface, { variant, theme } = {}) {
   const seed = theme === 'midnight' ? withPreference(surface.seed, 'inkblot-theme', theme) : surface.seed
   if (seed) await page.addInitScript((value) => { window.__ibMockSeed = value }, seed)
   await page.addInitScript({ content: mock })
+  // The review is of the Mac app wherever it runs (CI captures on Linux): the app reads the
+  // platform for its shortcuts (⌘K, which the steps press) and its window controls.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }))
   await page.addInitScript(() => {
     addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style')

@@ -4,7 +4,7 @@
     "landing": [{ "goto": "/" }, { "wait": 1000 }],
     "project": [{ "open": "landing" }, { "dblclick": "text=Novel" }, { "wait": 1200 }],
     "editor": [{ "open": "project" }, { "reveal": "left" }, { "click": ".left-sidebar >> text=Chapter one" }, { "wait": 1500 }],
-    "editor-focused": [{ "open": "editor" }, { "click": ".ProseMirror p >> nth=2" }, { "wait": 300 }],
+    "editor-focused": [{ "open": "editor" }, { "click": ".ProseMirror p >> nth=2" }, { "wait": 700 }, { "click": ".ProseMirror p >> nth=2" }, { "wait": 300 }],
     "typeset": [{ "open": "editor" }, { "reveal": "right" }, { "click": ".inspector-layout-switch" }, { "wait": 1500 }],
     "map-setup": [{ "open": "editor" }, { "command": "New map…" }, { "type": "World" }, { "press": "Enter" }, { "wait": 1500 }],
     "canvas": [{ "open": "editor" }, { "command": "New canvas…" }, { "type": "Board" }, { "press": "Enter" }, { "wait": 1500 }],
