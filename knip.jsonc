@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The suites, parity cases and stubs in tests/ are loaded by name, and
+  // The suites, parity cases, task scripts and stubs in tests/ are loaded by name, and
   // showcase/ and scripts/ run from the command line, so each file there is an entry.
   // src/ui and src/bridge are entries too: their index lists the whole design system and
   // protocol, used or not, so a primitive is found in one place.
@@ -8,6 +8,7 @@
     "src/ui/index.js",
     "src/bridge/index.ts",
     "tests/unit/*.mjs",
+    "tests/tasks/*.mjs",
     "tests/parity/**/*.mjs",
     "tests/layout/*.{mjs,jsx}",
     "showcase/*.mjs",

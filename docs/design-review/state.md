@@ -87,7 +87,18 @@ in from that run's `a11y-*` artifacts with `node scripts/dev/a11y.mjs --check <f
 --update-baseline` (CI's Linux counts are the record). Each failing element's selector is in
 the artifact, under `targets`.
 
-## Coverage
+## Task scripts in CI
+
+CI's `tasks` job runs the task scripts in `tests/tasks/` (`scripts/dev/tasks.mjs`): a
+writer's job done step by step on `/?mock`, finding controls by role and name as a screen
+reader would, in WebKit (for WKWebView and WebKitGTK) and Chromium (for WebView2 and
+Android's WebView), once by pointer and once by keyboard alone, where `t.click` throws and
+the page refuses pointer input. It fails when a step fails, the page logs an error, or
+pointer input reaches the page in keyboard mode. The table is on the run's page and the
+runs are the `tasks` artifact. A task that can't yet be done by keyboard says why
+(`export const keyboard = '…'`) and is reported as skipped: that reason is an
+accessibility finding to fix, not a pass.
+
 
 Everything in `surfaces.json`, by the family it's filed under (the audit regroups
 them):

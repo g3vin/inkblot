@@ -19,8 +19,9 @@ Each script's header says how to run it. This is the index.
 | `dev/capture.mjs` | screenshots every surface in `design-review/surfaces.json`, every theme, two sizes |
 | `dev/compare.mjs` | pixel-diffs two capture runs |
 | `dev/a11y.mjs` | axe-core's WCAG 2.2 A and AA rules on every surface, theme and size, ratcheted against `a11y-baseline.json` (`dev/a11y/ratchet.mjs`; counts only fall) |
+| `dev/tasks.mjs` | runs the task scripts in `tests/tasks/` (start a project, find a command…) on `/?mock` in WebKit and Chromium, by pointer or `--keyboard` only; counts steps, errors and wall time (`dev/tasks/api.mjs` is what a task is handed) |
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
 | `dev/fixtures/generate.mjs` | `npm run fixtures -- <name> [--out <dir>]`: the seeded test projects (`scale`, a million words; `scripts`; `kinds`), also `/?mock&fixture=<name>` |
-| `dev/surfaces.mjs` | shared by capture, measure and a11y: the catalogue, sizes, opening a surface |
+| `dev/surfaces.mjs` | shared by capture, measure, a11y and tasks: the catalogue, sizes, opening a surface |
 | `dev/gallery.mjs` | rating galleries: `build` makes a private claude-artifacts page with a database from a manifest of mock captures (`dev/gallery/`); `pull` turns its database export into the item's `ratings.json` (scores, pick, SEQ, SUS) |
 | `dev/perf.mjs` | the page's speed on `/?mock` (load, typing, views, heap…), each scenario's primary metrics (`--prod` measures the production build, `dev/perf/prod.mjs`); `perf.mjs bundle` reports what the build ships and what loads first (`dev/perf/bundle.mjs`); `perf.mjs ab` is the A/B regression gate against a git ref (`dev/perf/ab.mjs`, statistics in `dev/perf/stats.mjs`); `dev/perf/` holds its scenarios and page driver |

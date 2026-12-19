@@ -296,6 +296,38 @@ jobs:
         shell: bash
         run: node scripts/dev/a11y.mjs --check design-review/out/a11y/*.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
 
+  tasks:
+    name: Tasks (a writer's jobs, by pointer and by keyboard)
+    # The task scripts in tests/tasks/ on /?mock in WebKit and Chromium, which the image
+    # holds (docs/design-review/state.md → "Task scripts in CI").
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    timeout-minutes: 15
+    env:
+      BASE_URL: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run the tasks
+        shell: bash
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort &
+          node -e 'const end = Date.now() + 120000; const up = () => fetch(process.env.BASE_URL).then(() => {}, (e) => Date.now() < end ? new Promise((r) => setTimeout(r, 500)).then(up) : (console.error("Vite never answered:", e.cause ?? e), process.exit(1))); up()'
+          node scripts/dev/tasks.mjs --mode both --run ci 2>&1 | tee "$RUNNER_TEMP/tasks.txt"; status="${PIPESTATUS[0]}"
+          { echo '```'; sed -n '/^task /,$p' "$RUNNER_TEMP/tasks.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tasks
+          path: design-review/out/tasks/ci.json
+          if-no-files-found: ignore
+          retention-days: 7
+
   rust:
     name: Rust (build, tests, parity, generated types)
     # macOS: the crates link CoreText, Metal and Accelerate.
