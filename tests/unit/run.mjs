@@ -151,6 +151,8 @@
  *          shot starts at zero, and recording the baseline never raises a count
  *   tasks  the task runner's API (scripts/dev/tasks.mjs): steps and errors counted once,
  *          keyboard mode refuses the pointer, and repeats summarise to one stable row
+ *   layout the layout probe's rules (scripts/dev/layout.mjs): a clip, an ellipsis counted
+ *          apart, which controls overlap, and the largest move between two box runs
  *
  * The @tauri-apps modules are stubbed (stub-*.mjs) with an in-memory filesystem,
  * so the REAL FileSystem.js / assets.js run against them rather than a
@@ -177,7 +179,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 
-const SUITES = ['persistence', 'geo', 'red', 'edge', 'card', 'asset', 'group', 'snap', 'search', 'note', 'audio', 'html', 'dom', 'editor', 'tree', 'prefs', 'speech', 'bridge', 'entries', 'sidebar', 'bubble', 'print', 'finishing', 'typeset', 'references', 'citations', 'maplib', 'maptrace', 'mapdom', 'mapchrome', 'tabs', 'css', 'ui', 'inkwheel', 'icons', 'help', 'chromeLayout', 'toolbar', 'inspector', 'stats', 'statsdom', 'book', 'notegeom', 'timeline', 'conversation', 'spaceswipe', 'locks', 'keys', 'tables', 'presets', 'names', 'updates', 'windows', 'emptiness', 'reveal', 'landing', 'selection', 'focus', 'physics', 'toolwheel', 'affected', 'hooks', 'diagnostics', 'perfstats', 'sidebars', 'brand', 'fixtures', 'gallery', 'a11y', 'tasks', 'docrefs']
+const SUITES = ['persistence', 'geo', 'red', 'edge', 'card', 'asset', 'group', 'snap', 'search', 'note', 'audio', 'html', 'dom', 'editor', 'tree', 'prefs', 'speech', 'bridge', 'entries', 'sidebar', 'bubble', 'print', 'finishing', 'typeset', 'references', 'citations', 'maplib', 'maptrace', 'mapdom', 'mapchrome', 'tabs', 'css', 'ui', 'inkwheel', 'icons', 'help', 'chromeLayout', 'toolbar', 'inspector', 'stats', 'statsdom', 'book', 'notegeom', 'timeline', 'conversation', 'spaceswipe', 'locks', 'keys', 'tables', 'presets', 'names', 'updates', 'windows', 'emptiness', 'reveal', 'landing', 'selection', 'focus', 'physics', 'toolwheel', 'affected', 'hooks', 'diagnostics', 'perfstats', 'sidebars', 'brand', 'fixtures', 'gallery', 'a11y', 'tasks', 'layout', 'docrefs']
 
 const args = process.argv.slice(2)
 const verbose = args.includes('--verbose') || process.env.TEST_VERBOSE === '1'

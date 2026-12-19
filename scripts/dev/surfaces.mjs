@@ -1,7 +1,7 @@
 /**
- * surfaces.mjs — what capture.mjs and measure.mjs share: the surface catalogue
- * (design-review/surfaces.json), the browser sizes, and opening a surface on a fresh
- * page the same way every time.
+ * surfaces.mjs — what capture.mjs, measure.mjs, a11y.mjs, tasks.mjs and layout.mjs share:
+ * the surface catalogue (design-review/surfaces.json), the browser sizes, and opening a
+ * surface on a fresh page the same way every time.
  */
 import fs from 'node:fs'
 import path from 'node:path'
