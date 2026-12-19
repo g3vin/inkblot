@@ -58,6 +58,7 @@ const box = { scrollIntoViewIfNeeded: async () => {}, boundingBox: async () => (
   ok('page errors and console errors count, warnings do not, and a throw outside a step is the task\'s', record.errors.map((e) => e.kind).join() === 'page,console,task')
   ok('an error keeps only its first line', record.errors[0].message === 'boom')
   ok('a run with an error but no failed step still fails', !passed(record))
+  ok('a run with no steps fails', !passed({ steps: [], errors: [] }))
 }
 
 const runOf = (steps, errors, ms, passes = true) => ({ task: 'a', engine: 'webkit', mode: 'pointer', steps: Array(steps).fill({ ok: true }), errors: Array(errors).fill({}), ms, ok: passes })

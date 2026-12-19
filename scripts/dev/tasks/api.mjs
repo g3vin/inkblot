@@ -130,5 +130,5 @@ export function summarise(runs) {
   })
 }
 
-/** A run passes with no failed step and no error of any kind. */
-export const passed = (record) => record.errors.length === 0 && record.steps.every((s) => s.ok)
+/** A run passes with at least one step (none checks nothing), no failed step and no error of any kind. */
+export const passed = (record) => record.steps.length > 0 && record.errors.length === 0 && record.steps.every((s) => s.ok)

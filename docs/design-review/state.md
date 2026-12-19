@@ -99,6 +99,7 @@ runs are the `tasks` artifact. A task that can't yet be done by keyboard says wh
 (`export const keyboard = '…'`) and is reported as skipped: that reason is an
 accessibility finding to fix, not a pass.
 
+## Coverage
 
 Everything in `surfaces.json`, by the family it's filed under (the audit regroups
 them):
