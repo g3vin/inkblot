@@ -32,7 +32,9 @@ import axe from 'axe-core'
 import { compare, lower, totals } from './a11y/ratchet.mjs'
 import { THEMES, VIEWPORTS, catalogue, cli, colorScheme, launch, pick, pool, preparePage, repo, settle, shots } from './surfaces.mjs'
 
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa']
+// axe has no wcag22a tag: WCAG 2.2's only new A criteria carry wcag2a or wcag21a. Rules axe
+// marks experimental or deprecated don't run, as in axe's own default.
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const BASELINE = path.join(repo, 'scripts/a11y-baseline.json')
 const OUT = path.join(repo, 'design-review/out/a11y')
 const ATTEMPTS = 3
