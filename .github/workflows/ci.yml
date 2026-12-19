@@ -234,6 +234,68 @@ jobs:
           path: design-review/out/compare/base--head/
           if-no-files-found: ignore
 
+  a11y-scan:
+    name: A11y scan (${{ matrix.theme }}, ${{ matrix.viewport }})
+    # axe-core's WCAG 2.2 A and AA rules on every surface at the head, sharded as the visual
+    # capture is. The scans are checked together by the a11y job.
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [light, dark, midnight]
+        viewport: [desktop, ipad]
+    env:
+      BASE_URL: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scan
+        shell: bash
+        env:
+          THEME: ${{ matrix.theme }}
+          VIEWPORT: ${{ matrix.viewport }}
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort &
+          node -e 'const end = Date.now() + 120000; const up = () => fetch(process.env.BASE_URL).then(() => {}, (e) => Date.now() < end ? new Promise((r) => setTimeout(r, 500)).then(up) : (console.error("Vite never answered:", e.cause ?? e), process.exit(1))); up()'
+          node scripts/dev/a11y.mjs --scan-only --run "$THEME-$VIEWPORT" --themes "$THEME" --viewports "$VIEWPORT" --jobs 3
+      - uses: actions/upload-artifact@v7
+        with:
+          name: a11y-${{ matrix.theme }}-${{ matrix.viewport }}
+          path: design-review/out/a11y/*.json
+          retention-days: 7
+
+  a11y:
+    name: A11y (no surface gained a violation)
+    # Fails when a screenshot's failing elements under any rule rise above
+    # scripts/a11y-baseline.json, or a shard's scan is missing (docs/design-review/state.md →
+    # "Accessibility check in CI").
+    needs: a11y-scan
+    # Also after a failed shard, whose missing scan fails the check rather than skipping it.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: a11y-*
+          merge-multiple: true
+          path: design-review/out/a11y
+      - name: Check the baseline
+        shell: bash
+        run: node scripts/dev/a11y.mjs --check design-review/out/a11y/*.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+
   rust:
     name: Rust (build, tests, parity, generated types)
     # macOS: the crates link CoreText, Metal and Accelerate.

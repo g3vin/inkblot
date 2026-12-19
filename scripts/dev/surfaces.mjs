@@ -45,6 +45,29 @@ export function pick(globs) {
   return catalogue.surfaces.filter((s) => !res.length || res.some((re) => re.test(s.id)))
 }
 
+/** Every [surface, theme, viewport] to open, in catalogue order (a surface may skip a size). */
+export function shots(surfaces, themes = THEMES, viewports = Object.keys(VIEWPORTS)) {
+  return surfaces.flatMap((surface) =>
+    viewports
+      .filter((viewport) => !surface.viewports || surface.viewports.includes(viewport))
+      .flatMap((viewport) => themes.map((theme) => [surface, theme, viewport])),
+  )
+}
+
+/** Run `task` on each item, `jobs` at a time, results in the items' order. */
+export async function pool(items, jobs, task) {
+  const results = []
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++
+      results[i] = await task(items[i])
+    }
+  }
+  await Promise.all(Array.from({ length: jobs }, worker))
+  return results
+}
+
 export function launch() {
   return chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})
 }
@@ -101,6 +124,17 @@ export async function preparePage(page, surface, { variant, theme } = {}) {
     return url.toString()
   }
   return (steps) => runSteps(page, steps, appUrl)
+}
+
+/**
+ * Wait out a surface's settle, then every finite animation: a pop-up's opening animation
+ * can outlast the settle on a busy machine, and a frame mid-animation draws differently.
+ */
+export async function settle(page, surface) {
+  await page.waitForTimeout(surface.settle ?? 600)
+  const settled = () =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)
+  await page.waitForFunction(settled, null, { timeout: 5000 }).catch(() => {})
 }
 
 // One step of a surface's script. A step is an object with one action key; `optional:

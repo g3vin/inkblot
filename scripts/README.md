@@ -18,6 +18,7 @@ Each script's header says how to run it. This is the index.
 | `dev/screenshot.mjs` | headless screenshots of the app or the `?design` showcase |
 | `dev/capture.mjs` | screenshots every surface in `design-review/surfaces.json`, every theme, two sizes |
 | `dev/compare.mjs` | pixel-diffs two capture runs |
+| `dev/a11y.mjs` | axe-core's WCAG 2.2 A and AA rules on every surface, theme and size, ratcheted against `a11y-baseline.json` (`dev/a11y/ratchet.mjs`; counts only fall) |
 | `dev/measure.mjs` | computed styles and behaviour of overlays, for the design review |
 | `dev/fixtures/generate.mjs` | `npm run fixtures -- <name> [--out <dir>]`: the seeded test projects (`scale`, a million words; `scripts`; `kinds`), also `/?mock&fixture=<name>` |
 | `dev/surfaces.mjs` | shared by capture and measure: the catalogue, sizes, opening a surface |

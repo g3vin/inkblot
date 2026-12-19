@@ -76,6 +76,17 @@ doesn't list it in [`design-review/visual-intended.txt`](../../design-review/vis
 one surface id or glob per line, `#` for the reason. Only the lines the change adds
 count, so an old line never excuses a later change and the file never needs clearing.
 
+## Accessibility check in CI
+
+CI's `a11y-scan` shards (the visual job's theme × viewport) open every surface at the head
+as the capture does and run axe-core's WCAG 2.2 A and AA rules (`scripts/dev/a11y.mjs`).
+The `a11y` job merges the scans and fails when a screenshot's failing elements under any
+rule rise above [`scripts/a11y-baseline.json`](../../scripts/a11y-baseline.json), or a
+screenshot wasn't scanned. Counts may only fall: when the job reports some fell, lock them
+in from that run's `a11y-*` artifacts with `node scripts/dev/a11y.mjs --check <files…>
+--update-baseline` (CI's Linux counts are the record). Each failing element's selector is in
+the artifact, under `targets`.
+
 ## Coverage
 
 Everything in `surfaces.json`, by the family it's filed under (the audit regroups

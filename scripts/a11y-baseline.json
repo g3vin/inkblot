@@ -1,0 +1,1846 @@
+{
+  "book-remove-dark-desktop": {},
+  "book-remove-dark-ipad": {},
+  "book-remove-light-desktop": {},
+  "book-remove-light-ipad": {},
+  "book-remove-midnight-desktop": {
+    "color-contrast": 1
+  },
+  "book-remove-midnight-ipad": {
+    "color-contrast": 1
+  },
+  "book-rename-dark-desktop": {},
+  "book-rename-dark-ipad": {},
+  "book-rename-light-desktop": {},
+  "book-rename-light-ipad": {},
+  "book-rename-midnight-desktop": {},
+  "book-rename-midnight-ipad": {},
+  "canvas-card-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-card-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-card-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-card-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-card-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-card-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-colors-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-colors-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-colors-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "canvas-empty-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "editor-bubble-dark-desktop": {},
+  "editor-bubble-dark-ipad": {},
+  "editor-bubble-light-desktop": {},
+  "editor-bubble-light-ipad": {},
+  "editor-bubble-midnight-desktop": {},
+  "editor-bubble-midnight-ipad": {},
+  "editor-citation-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-citation-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-citation-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-citation-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-citation-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-citation-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-context-menu-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-context-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-context-menu-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-context-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-context-menu-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-context-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-conversation-dark-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "editor-conversation-dark-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "editor-conversation-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-conversation-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-conversation-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "editor-conversation-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "editor-find-dark-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-light-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-midnight-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-dark-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-light-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-midnight-desktop": {
+    "aria-input-field-name": 1
+  },
+  "editor-find-replace-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "editor-focus-mode-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-focus-mode-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-focus-mode-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-focus-mode-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-focus-mode-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-focus-mode-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-footnote-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-footnote-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-footnote-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-footnote-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-footnote-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 1,
+    "target-size": 3
+  },
+  "editor-footnote-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 1,
+    "target-size": 3
+  },
+  "editor-locked-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-locked-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-locked-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-locked-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-locked-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-locked-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-document-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-new-tab-dark-desktop": {
+    "target-size": 3
+  },
+  "editor-new-tab-dark-ipad": {
+    "target-size": 3
+  },
+  "editor-new-tab-light-desktop": {
+    "target-size": 3
+  },
+  "editor-new-tab-light-ipad": {
+    "target-size": 3
+  },
+  "editor-new-tab-midnight-desktop": {
+    "target-size": 3
+  },
+  "editor-new-tab-midnight-ipad": {
+    "target-size": 3
+  },
+  "editor-no-document-dark-desktop": {
+    "target-size": 3
+  },
+  "editor-no-document-dark-ipad": {
+    "target-size": 3
+  },
+  "editor-no-document-light-desktop": {
+    "target-size": 3
+  },
+  "editor-no-document-light-ipad": {
+    "target-size": 3
+  },
+  "editor-no-document-midnight-desktop": {
+    "target-size": 3
+  },
+  "editor-no-document-midnight-ipad": {
+    "target-size": 3
+  },
+  "editor-note-hover-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-note-hover-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-note-hover-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-note-hover-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-note-hover-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-note-hover-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-page-view-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-screenplay-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-scrolled-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-selection-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-sidebars-hidden-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-sidebars-hidden-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-sidebars-hidden-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 2
+  },
+  "editor-split-dark-desktop": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-split-dark-ipad": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-split-light-desktop": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-split-light-ipad": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-split-midnight-desktop": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-split-midnight-ipad": {
+    "aria-input-field-name": 2,
+    "label-content-name-mismatch": 1,
+    "target-size": 3
+  },
+  "editor-table-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-fill-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-table-more-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "editor-text-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "help-dark-desktop": {},
+  "help-dark-ipad": {},
+  "help-filtered-dark-desktop": {},
+  "help-filtered-dark-ipad": {},
+  "help-filtered-light-desktop": {},
+  "help-filtered-light-ipad": {},
+  "help-filtered-midnight-desktop": {},
+  "help-filtered-midnight-ipad": {},
+  "help-light-desktop": {},
+  "help-light-ipad": {},
+  "help-midnight-desktop": {},
+  "help-midnight-ipad": {},
+  "inspector-clipboard-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-clipboard-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-clipboard-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-clipboard-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-clipboard-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-clipboard-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-header-menu-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-header-menu-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-header-menu-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-header-menu-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-header-menu-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-header-menu-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-history-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-history-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-history-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-history-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-history-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-history-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-note-editing-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-note-editing-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-note-editing-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-note-editing-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-note-editing-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-note-editing-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-notes-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-notes-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-notes-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-notes-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-notes-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-notes-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-references-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-references-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-references-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-references-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-references-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-references-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-stats-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-stats-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-stats-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-stats-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-stats-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-stats-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-timeline-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-timeline-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-timeline-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-timeline-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "inspector-timeline-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "inspector-timeline-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "landing-dark-desktop": {},
+  "landing-dark-ipad": {},
+  "landing-light-desktop": {},
+  "landing-light-ipad": {},
+  "landing-midnight-desktop": {},
+  "landing-midnight-ipad": {},
+  "landing-new-project-dark-desktop": {},
+  "landing-new-project-dark-ipad": {},
+  "landing-new-project-light-desktop": {},
+  "landing-new-project-light-ipad": {},
+  "landing-new-project-menu-dark-desktop": {},
+  "landing-new-project-menu-dark-ipad": {},
+  "landing-new-project-menu-light-desktop": {},
+  "landing-new-project-menu-light-ipad": {},
+  "landing-new-project-menu-midnight-desktop": {},
+  "landing-new-project-menu-midnight-ipad": {},
+  "landing-new-project-midnight-desktop": {},
+  "landing-new-project-midnight-ipad": {},
+  "landing-project-menu-dark-desktop": {},
+  "landing-project-menu-dark-ipad": {},
+  "landing-project-menu-light-desktop": {},
+  "landing-project-menu-light-ipad": {},
+  "landing-project-menu-midnight-desktop": {},
+  "landing-project-menu-midnight-ipad": {},
+  "left-book-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-book-dark-ipad": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-book-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-book-light-ipad": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-book-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-book-midnight-ipad": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "nested-interactive": 2,
+    "target-size": 3
+  },
+  "left-file-menu-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-file-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-file-menu-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-file-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-file-menu-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-file-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-files-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-new-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-rename-dark-desktop": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-rename-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-rename-light-desktop": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-rename-light-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-rename-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-rename-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "target-size": 3
+  },
+  "left-search-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-search-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-search-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-search-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-search-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "left-search-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "map-blank-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-blank-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-blank-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-blank-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-blank-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-blank-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-dark-desktop": {
+    "aria-hidden-focus": 1,
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-light-desktop": {
+    "aria-hidden-focus": 1,
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-midnight-desktop": {
+    "aria-hidden-focus": 1,
+    "label-content-name-mismatch": 1
+  },
+  "map-earth-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-export-dark-desktop": {},
+  "map-export-dark-ipad": {},
+  "map-export-light-desktop": {},
+  "map-export-light-ipad": {},
+  "map-export-midnight-desktop": {},
+  "map-export-midnight-ipad": {},
+  "map-galaxy-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-galaxy-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-galaxy-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-galaxy-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-galaxy-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-galaxy-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-planet-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-setup-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-star-system-midnight-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "map-zoom-menu-dark-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-zoom-menu-light-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "map-zoom-menu-midnight-desktop": {
+    "label-content-name-mismatch": 1
+  },
+  "palette-dark-desktop": {
+    "color-contrast": 1
+  },
+  "palette-dark-ipad": {
+    "color-contrast": 1
+  },
+  "palette-empty-dark-desktop": {
+    "aria-required-children": 1
+  },
+  "palette-empty-dark-ipad": {
+    "aria-required-children": 1
+  },
+  "palette-empty-light-desktop": {
+    "aria-required-children": 1
+  },
+  "palette-empty-light-ipad": {
+    "aria-required-children": 1
+  },
+  "palette-empty-midnight-desktop": {
+    "aria-required-children": 1
+  },
+  "palette-empty-midnight-ipad": {
+    "aria-required-children": 1
+  },
+  "palette-filtered-dark-desktop": {
+    "color-contrast": 2
+  },
+  "palette-filtered-dark-ipad": {
+    "color-contrast": 2
+  },
+  "palette-filtered-light-desktop": {
+    "color-contrast": 1
+  },
+  "palette-filtered-light-ipad": {
+    "color-contrast": 1
+  },
+  "palette-filtered-midnight-desktop": {
+    "color-contrast": 2
+  },
+  "palette-filtered-midnight-ipad": {
+    "color-contrast": 2
+  },
+  "palette-light-desktop": {
+    "color-contrast": 1
+  },
+  "palette-light-ipad": {
+    "color-contrast": 1
+  },
+  "palette-midnight-desktop": {
+    "color-contrast": 1
+  },
+  "palette-midnight-ipad": {
+    "color-contrast": 1
+  },
+  "project-empty-dark-desktop": {
+    "target-size": 3
+  },
+  "project-empty-dark-ipad": {
+    "target-size": 3
+  },
+  "project-empty-light-desktop": {
+    "target-size": 3
+  },
+  "project-empty-light-ipad": {
+    "target-size": 3
+  },
+  "project-empty-midnight-desktop": {
+    "target-size": 3
+  },
+  "project-empty-midnight-ipad": {
+    "target-size": 3
+  },
+  "project-search-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "project-search-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "project-search-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "project-search-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "project-search-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "project-search-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 2,
+    "target-size": 3
+  },
+  "settings-general-dark-desktop": {},
+  "settings-general-dark-ipad": {},
+  "settings-general-light-desktop": {},
+  "settings-general-light-ipad": {},
+  "settings-general-midnight-desktop": {},
+  "settings-general-midnight-ipad": {},
+  "settings-goals-dark-desktop": {
+    "target-size": 1
+  },
+  "settings-goals-dark-ipad": {
+    "target-size": 1
+  },
+  "settings-goals-light-desktop": {
+    "target-size": 1
+  },
+  "settings-goals-light-ipad": {
+    "target-size": 1
+  },
+  "settings-goals-midnight-desktop": {
+    "target-size": 1
+  },
+  "settings-goals-midnight-ipad": {
+    "target-size": 1
+  },
+  "settings-maps-dark-desktop": {},
+  "settings-maps-dark-ipad": {},
+  "settings-maps-light-desktop": {},
+  "settings-maps-light-ipad": {},
+  "settings-maps-midnight-desktop": {},
+  "settings-maps-midnight-ipad": {},
+  "settings-reminders-dark-desktop": {},
+  "settings-reminders-dark-ipad": {},
+  "settings-reminders-light-desktop": {},
+  "settings-reminders-light-ipad": {},
+  "settings-reminders-midnight-desktop": {},
+  "settings-reminders-midnight-ipad": {},
+  "settings-shortcuts-dark-desktop": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-shortcuts-dark-ipad": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-shortcuts-light-desktop": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-shortcuts-light-ipad": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-shortcuts-midnight-desktop": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-shortcuts-midnight-ipad": {
+    "label-content-name-mismatch": 12
+  },
+  "settings-story-dark-desktop": {},
+  "settings-story-dark-ipad": {},
+  "settings-story-light-desktop": {},
+  "settings-story-light-ipad": {},
+  "settings-story-midnight-desktop": {},
+  "settings-story-midnight-ipad": {},
+  "settings-timers-dark-desktop": {},
+  "settings-timers-dark-ipad": {},
+  "settings-timers-light-desktop": {},
+  "settings-timers-light-ipad": {},
+  "settings-timers-midnight-desktop": {},
+  "settings-timers-midnight-ipad": {},
+  "settings-writing-dark-desktop": {},
+  "settings-writing-dark-ipad": {},
+  "settings-writing-light-desktop": {},
+  "settings-writing-light-ipad": {},
+  "settings-writing-midnight-desktop": {
+    "color-contrast": 1
+  },
+  "settings-writing-midnight-ipad": {
+    "color-contrast": 1
+  },
+  "sheet-customize-inspector-dark-desktop": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-inspector-dark-ipad": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-inspector-light-desktop": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-inspector-light-ipad": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-inspector-midnight-desktop": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-inspector-midnight-ipad": {
+    "aria-prohibited-attr": 15
+  },
+  "sheet-customize-toolbar-dark-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-customize-toolbar-dark-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-customize-toolbar-light-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-customize-toolbar-light-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-customize-toolbar-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-customize-toolbar-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "color-contrast": 18,
+    "target-size": 2
+  },
+  "sheet-folder-types-dark-desktop": {},
+  "sheet-folder-types-dark-ipad": {},
+  "sheet-folder-types-light-desktop": {},
+  "sheet-folder-types-light-ipad": {},
+  "sheet-folder-types-midnight-desktop": {},
+  "sheet-folder-types-midnight-ipad": {},
+  "sheet-page-setup-dark-desktop": {},
+  "sheet-page-setup-dark-ipad": {},
+  "sheet-page-setup-light-desktop": {},
+  "sheet-page-setup-light-ipad": {},
+  "sheet-page-setup-midnight-desktop": {},
+  "sheet-page-setup-midnight-ipad": {},
+  "timeline-empty-dark-desktop": {},
+  "timeline-empty-dark-ipad": {},
+  "timeline-empty-light-desktop": {},
+  "timeline-empty-light-ipad": {},
+  "timeline-empty-midnight-desktop": {},
+  "timeline-empty-midnight-ipad": {},
+  "timer-capsule-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "timer-capsule-dark-ipad": {
+    "aria-input-field-name": 1
+  },
+  "timer-capsule-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "timer-capsule-light-ipad": {
+    "aria-input-field-name": 1
+  },
+  "timer-capsule-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "timer-capsule-midnight-ipad": {
+    "aria-input-field-name": 1
+  },
+  "toolbar-alignment-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-alignment-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-alignment-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-alignment-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-alignment-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-alignment-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-context-menu-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-context-menu-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-context-menu-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-more-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-read-aloud-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "toolbar-typeset-export-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "toolbar-typeset-export-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "toolbar-typeset-export-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "typeset-author-details-dark-desktop": {
+    "label": 2
+  },
+  "typeset-author-details-dark-ipad": {
+    "label": 2
+  },
+  "typeset-author-details-light-desktop": {
+    "label": 2
+  },
+  "typeset-author-details-light-ipad": {
+    "label": 2
+  },
+  "typeset-author-details-midnight-desktop": {
+    "label": 2
+  },
+  "typeset-author-details-midnight-ipad": {
+    "label": 2
+  },
+  "typeset-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-digital-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-digital-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "typeset-digital-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-digital-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "typeset-digital-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "color-contrast": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-digital-midnight-ipad": {
+    "color-contrast": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-export-menu-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-export-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-export-menu-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-export-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-export-menu-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-export-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-go-to-page-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-go-to-page-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-go-to-page-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-go-to-page-light-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-go-to-page-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-go-to-page-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-history-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-history-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-history-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-history-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-history-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-history-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-insert-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "typeset-insert-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "typeset-insert-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 2,
+    "nested-interactive": 2
+  },
+  "typeset-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-more-menu-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-more-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-more-menu-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-more-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-more-menu-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-more-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-print-export-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-export-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-print-export-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-export-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-print-export-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-export-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-print-options-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-options-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-print-options-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-options-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-print-options-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-print-options-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-reader-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-reader-dark-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "typeset-reader-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-reader-light-ipad": {
+    "label-content-name-mismatch": 1
+  },
+  "typeset-reader-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "color-contrast": 1,
+    "label-content-name-mismatch": 1,
+    "nested-interactive": 2
+  },
+  "typeset-reader-midnight-ipad": {
+    "color-contrast": 1,
+    "label-content-name-mismatch": 1
+  },
+  "typeset-scope-menu-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-scope-menu-dark-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-scope-menu-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-scope-menu-light-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-scope-menu-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-input-field-name": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2
+  },
+  "typeset-scope-menu-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "label-content-name-mismatch": 7
+  },
+  "typeset-spreads-dark-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2,
+    "scrollable-region-focusable": 1
+  },
+  "typeset-spreads-light-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2,
+    "scrollable-region-focusable": 1
+  },
+  "typeset-spreads-midnight-desktop": {
+    "aria-allowed-attr": 1,
+    "aria-required-children": 1,
+    "label-content-name-mismatch": 3,
+    "nested-interactive": 2,
+    "scrollable-region-focusable": 1
+  },
+  "update-banner-dark-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "update-banner-dark-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "update-banner-light-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "update-banner-light-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "update-banner-midnight-desktop": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  },
+  "update-banner-midnight-ipad": {
+    "aria-input-field-name": 1,
+    "target-size": 3
+  }
+}

@@ -31,7 +31,7 @@
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { THEMES, VIEWPORTS, catalogue, cli, colorScheme, launch, pick, preparePage, repo, base } from './surfaces.mjs'
+import { THEMES, VIEWPORTS, base, catalogue, cli, colorScheme, launch, pick, pool, preparePage, repo, settle, shots } from './surfaces.mjs'
 
 const { args, opt, opts } = cli()
 const globs = opts('only')
@@ -39,13 +39,7 @@ const surfaces = pick(globs)
 const themes = opts('themes').length ? opts('themes') : THEMES
 const viewports = opts('viewports').length ? opts('viewports') : Object.keys(VIEWPORTS)
 
-const jobs = []
-for (const surface of surfaces) {
-  for (const viewport of viewports) {
-    if (surface.viewports && !surface.viewports.includes(viewport)) continue
-    for (const theme of themes) jobs.push([surface, theme, viewport])
-  }
-}
+const jobs = shots(surfaces, themes, viewports)
 
 if (args.includes('--list')) {
   for (const s of surfaces) console.log(`${s.id.padEnd(36)} ${s.family.padEnd(16)} ${s.title}`)
@@ -80,12 +74,7 @@ async function capture(surface, theme, viewport) {
   try {
     const run = await preparePage(page, surface, { variant, theme })
     await run(surface.steps)
-    await page.waitForTimeout(surface.settle ?? 600)
-    // A pop-up's opening animation can outlast the settle on a busy machine, and a
-    // frame mid-animation draws its text differently: shoot once every finite one is done.
-    const settled = () =>
-      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity)
-    await page.waitForFunction(settled, null, { timeout: 5000 }).catch(() => {})
+    await settle(page, surface)
     const shot = surface.shot ?? {}
     const file = path.join(outDir, `${name}.png`)
     if (shot.clip) await page.locator(shot.clip).first().screenshot({ path: file, timeout: 5000 })
@@ -102,21 +91,13 @@ async function capture(surface, theme, viewport) {
   }
 }
 
-const results = []
-let next = 0
-const worker = async () => {
-  while (next < jobs.length) {
-    const [surface, theme, viewport] = jobs[next++]
-    const result = await capture(surface, theme, viewport)
-    results.push(result)
-    console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${surface.id}-${theme}-${viewport}${result.ok ? '' : `  ${result.error}`}`)
-  }
-}
-await Promise.all(Array.from({ length: Number(opt('jobs', 4)) }, worker))
+const results = await pool(jobs, Number(opt('jobs', 4)), async ([surface, theme, viewport]) => {
+  const result = await capture(surface, theme, viewport)
+  console.log(`${result.ok ? 'ok  ' : 'FAIL'} ${surface.id}-${theme}-${viewport}${result.ok ? '' : `  ${result.error}`}`)
+  return result
+})
 await browser.close()
 
-const order = new Map(jobs.map(([s, t, v], i) => [`${s.id}-${t}-${v}`, i]))
-results.sort((a, b) => order.get(`${a.surface}-${a.theme}-${a.viewport}`) - order.get(`${b.surface}-${b.theme}-${b.viewport}`))
 const failed = results.filter((r) => !r.ok)
 const manifest = {
   run,
