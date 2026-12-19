@@ -10,6 +10,13 @@
  * nearest ancestor that clips overflow, if any: `clip: { box, axes: [x, y], ellipsis }`,
  * the axes it cuts on (not those it scrolls on) and whether it ends text in an ellipsis;
  * `lines` holds the boxes of the element's own lines of text.
+ *
+ * Blind spots, none used by the app's surfaces when this was written: only the nearest
+ * clipping ancestor is checked (a scroller inside an outer cutting box hides the cut,
+ * and `overflow-y: auto` scrolls x too, so text running past a vertical list's side is
+ * not a clip); `contain: paint` and `clip-path` aren't seen; a block child under an
+ * ellipsis ancestor counts as an ellipsis; an absolute child that escapes a
+ * non-positioned ancestor is wrongly counted as cut.
  */
 
 // Sub-pixel rounding makes scroll sizes exceed client sizes by a pixel on clean layouts.
