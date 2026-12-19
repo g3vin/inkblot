@@ -14,14 +14,19 @@
  *   node scripts/dev/layout.mjs --diff design-review/out/layout/loaded.json design-review/out/layout/blocked.json
  *
  * A clip is text overflowing a box that doesn't scroll on that axis (scroll size past the
- * client size); with `text-overflow: ellipsis` or a line clamp it is an ellipsis instead,
- * counted apart. An overlap is two visible controls close in the tree (not one inside the
+ * client size), or a line of text (or a textless control) partly cut off by its nearest
+ * ancestor that clips overflow; one wholly outside it (a pager's other page, a paragraph's
+ * lines on the next page) is not counted. With `text-overflow: ellipsis` or a line clamp
+ * on either it is an ellipsis instead, counted apart. An overlap is two visible controls
+ * close in the tree (not one inside the
  * other) whose boxes intersect. The rules are in layout/probe.mjs.
  *
  * Options: --run <name> (default the sha), --only <glob>, --viewports desktop,ipad, --jobs
  * <n> (default 4), --boxes (keep every box, for --diff), --block-fonts (abort web-font
  * requests, so the fallback stack renders), --dir ltr|rtl, --locale <tag>, --diff <a> <b>
- * (the largest move per element, in px). Environment: BASE_URL, CHROMIUM (see capture.mjs).
+ * (the largest move per element, in px), --allow-failed (exit 0 though a surface didn't
+ * open; by default that exits 1, after writing the JSON). Environment: BASE_URL, CHROMIUM
+ * (see capture.mjs).
  */
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -33,7 +38,7 @@ const OUT = path.join(repo, 'design-review/out/layout')
 const ATTEMPTS = 2
 const { args, opt, opts } = cli()
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
-const name = ([surface, , viewport]) => `${surface.id}-${viewport}`
+const shotName = ([surface, , viewport]) => `${surface.id}-${viewport}`
 
 // Runs in the page: every visible element that holds text or is a control, keyed by its
 // child-index path from <body> so two runs of the same DOM name it the same.
@@ -42,6 +47,26 @@ function collect() {
   const FIELD = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
   const round = (v) => Math.round(v * 100) / 100
   const scrolls = (v) => v === 'auto' || v === 'scroll'
+  const cuts = (v) => v === 'hidden' || v === 'clip'
+  const endsInEllipsis = (style) => style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none'
+  // The nearest ancestor that doesn't let overflow show. A fixed element escapes every
+  // ancestor's clip, so one on the way up ends the search.
+  const clipOf = (el) => {
+    for (let node = el; node.parentElement; node = node.parentElement) {
+      if (getComputedStyle(node).position === 'fixed') return null
+      const style = getComputedStyle(node.parentElement)
+      if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+      const r = node.parentElement.getBoundingClientRect()
+      return { box: [r.x, r.y, r.width, r.height].map(round), axes: [cuts(style.overflowX), cuts(style.overflowY)], ellipsis: endsInEllipsis(style) }
+    }
+    return null
+  }
+  // The boxes of an element's own text, a line (or a fragment of one) each.
+  const linesOf = (el) => [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim()).flatMap((n) => {
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    return [...range.getClientRects()].filter((r) => r.width && r.height).map((r) => [r.x, r.y, r.width, r.height].map(round))
+  })
   const out = []
   const walk = (el, key) => {
     for (const [i, child] of [...el.children].entries()) {
@@ -54,6 +79,7 @@ function collect() {
       if (!(control || text) || !r.width || !r.height) continue
       const style = getComputedStyle(child)
       const field = FIELD.has(child.tagName) || child.isContentEditable
+      const clip = clipOf(child)
       out.push({
         key: childKey,
         name: [child.tagName.toLowerCase(), ...[...child.classList].slice(0, 2)].join('.'),
@@ -65,7 +91,9 @@ function collect() {
         cw: child.clientWidth,
         sh: child.scrollHeight,
         ch: child.clientHeight,
-        ellipsis: style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none',
+        ellipsis: endsInEllipsis(style),
+        clip,
+        lines: clip && text ? linesOf(child) : [],
       })
     }
   }
@@ -135,13 +163,13 @@ async function probe() {
     for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       try {
         const r = await probeShot(browser, job)
-        console.log(`${String(r.clips.length).padStart(3)} clip ${String(r.ellipses.length).padStart(3)} ellipsis ${String(r.overlaps.length).padStart(3)} overlap  ${name(job)}`)
+        console.log(`${String(r.clips.length).padStart(3)} clip ${String(r.ellipses.length).padStart(3)} ellipsis ${String(r.overlaps.length).padStart(3)} overlap  ${shotName(job)}`)
         return r
       } catch (e) {
         error = e.message.split('\n')[0]
       }
     }
-    console.log(`FAIL ${name(job)}  ${error}`)
+    console.log(`FAIL ${shotName(job)}  ${error}`)
     return { error }
   })
   await browser.close()
@@ -149,10 +177,10 @@ async function probe() {
   if (args.includes('--boxes')) out.boxes = {}
   jobs.forEach((job, i) => {
     const { boxes, error, ...rest } = results[i]
-    if (error) out.failed[name(job)] = error
+    if (error) out.failed[shotName(job)] = error
     else {
-      out.shots[name(job)] = rest
-      if (out.boxes) out.boxes[name(job)] = boxes
+      out.shots[shotName(job)] = rest
+      if (out.boxes) out.boxes[shotName(job)] = boxes
     }
   })
   fs.mkdirSync(OUT, { recursive: true })
@@ -163,6 +191,8 @@ async function probe() {
   console.log(`clips ${sum('clips')}, ellipses ${sum('ellipses')}, overlaps ${sum('overlaps')}`)
   const worst = Object.entries(out.shots).map(([shot, s]) => [shot, s.clips.length + s.overlaps.length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])
   if (worst.length) console.log(`most clips and overlaps: ${worst.slice(0, 8).map(([shot, n]) => `${shot} ${n}`).join(', ')}`)
+  // A shot that didn't open has no counts: 0 clips must not read as clean.
+  if (Object.keys(out.failed).length && !args.includes('--allow-failed')) process.exitCode = 1
 }
 
 function diff([a, b]) {

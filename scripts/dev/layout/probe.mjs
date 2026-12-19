@@ -4,26 +4,48 @@
  * two runs. No browser here, so tests/unit/layout.mjs can check it.
  *
  * An element record (collected in the page by layout.mjs) is
- * `{ key, box: [x, y, w, h], control, text, scroll: [x, y], sw, cw, sh, ch, ellipsis }`:
+ * `{ key, box: [x, y, w, h], control, text, scroll: [x, y], sw, cw, sh, ch, ellipsis, clip, lines }`:
  * its child-index path from <body> (`body>0>3>1`), whether it scrolls on each axis, its
- * scroll and client sizes, and whether it ends text in an ellipsis or a line clamp.
+ * scroll and client sizes, whether it ends text in an ellipsis or a line clamp, and its
+ * nearest ancestor that clips overflow, if any: `clip: { box, axes: [x, y], ellipsis }`,
+ * the axes it cuts on (not those it scrolls on) and whether it ends text in an ellipsis;
+ * `lines` holds the boxes of the element's own lines of text.
  */
 
 // Sub-pixel rounding makes scroll sizes exceed client sizes by a pixel on clean layouts.
 const SLACK = 1
 
-/** 'clip', 'ellipsis' or null: text overflowing a box that doesn't scroll. */
-export function classify(el) {
-  if (!(el.text || el.control)) return null
-  const over = (!el.scroll[0] && el.sw > el.cw + SLACK) || (!el.scroll[1] && el.sh > el.ch + SLACK)
-  if (!over) return null
-  return el.ellipsis ? 'ellipsis' : 'clip'
-}
-
 const intersection = (a, b) => [
   Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]),
   Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]),
 ]
+
+/**
+ * Whether the clipping ancestor cuts part of the element off: one of its lines of text
+ * (its box, for a control with no text of its own) crosses the ancestor's edge on an
+ * axis the ancestor clips. A line wholly outside is out of sight, not cut: a pager's
+ * other pages, or the rest of a paragraph a page breaks between lines.
+ */
+export function cut(el) {
+  if (!el.clip) return false
+  const c = el.clip.box
+  const crosses = (a) => {
+    const [w, h] = intersection(a, c)
+    if (w <= 0 || h <= 0) return false
+    const past = (axis) => c[axis] - a[axis] > SLACK || a[axis] + a[axis + 2] - (c[axis] + c[axis + 2]) > SLACK
+    return (el.clip.axes[0] && past(0)) || (el.clip.axes[1] && past(1))
+  }
+  return el.lines?.length ? el.lines.some(crosses) : crosses(el.box)
+}
+
+/** 'clip', 'ellipsis' or null: text overflowing its own box, or cut off by an ancestor's. */
+export function classify(el) {
+  if (!(el.text || el.control)) return null
+  const over = (!el.scroll[0] && el.sw > el.cw + SLACK) || (!el.scroll[1] && el.sh > el.ch + SLACK)
+  if (over) return el.ellipsis ? 'ellipsis' : 'clip'
+  if (cut(el)) return el.clip.ellipsis ? 'ellipsis' : 'clip'
+  return null
+}
 
 // Controls this close in the tree are one group's (a toolbar button sits three frames
 // below its group); further apart, one is usually a pop-up drawn over the other on purpose.

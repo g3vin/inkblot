@@ -3,10 +3,10 @@
  * which a purposeful ellipsis, which intersecting controls overlap, and the largest move
  * per element between two box runs.
  */
-import { classify, diffBoxes, distance, findings, overlaps } from '../../scripts/dev/layout/probe.mjs'
+import { classify, cut, diffBoxes, distance, findings, overlaps } from '../../scripts/dev/layout/probe.mjs'
 import { ok } from './assert.mjs'
 
-const el = (over) => ({ key: 'body>0', box: [0, 0, 10, 10], control: false, text: true, scroll: [false, false], sw: 10, cw: 10, sh: 10, ch: 10, ellipsis: false, ...over })
+const el = (over) => ({ key: 'body>0', box: [0, 0, 10, 10], control: false, text: true, scroll: [false, false], sw: 10, cw: 10, sh: 10, ch: 10, ellipsis: false, clip: null, ...over })
 
 ok('classify: text inside its box is nothing', classify(el()) === null)
 ok('classify: a pixel over is sub-pixel rounding, not a clip', classify(el({ sw: 11 })) === null)
@@ -17,6 +17,18 @@ ok('classify: overflow on an axis that scrolls is not a clip', classify(el({ sw:
 ok('classify: but the other axis still clips', classify(el({ sh: 40, scroll: [true, false] })) === 'clip')
 ok('classify: an element with neither text nor a control is not probed', classify(el({ text: false, sw: 40 })) === null)
 ok('classify: a control without text of its own is probed', classify(el({ text: false, control: true, sw: 40 })) === 'clip')
+
+const clipper = (box, over) => ({ box, axes: [true, true], ellipsis: false, ...over })
+ok('cut: a child running past the edge of an ancestor that clips is a clip', classify(el({ box: [0, 0, 60, 10], clip: clipper([0, 0, 40, 20]) })) === 'clip')
+ok('cut: a child that fits inside the ancestor is nothing', classify(el({ box: [5, 5, 30, 10], clip: clipper([0, 0, 40, 20]) })) === null)
+ok('cut: a child paged wholly out of a pager is out of sight, not cut', classify(el({ box: [400, 0, 300, 20], clip: clipper([0, 0, 300, 20]) })) === null)
+ok('cut: the ancestor ending text in an ellipsis makes it an ellipsis', classify(el({ box: [0, 0, 60, 10], clip: clipper([0, 0, 40, 20], { ellipsis: true }) })) === 'ellipsis')
+ok('cut: the child\'s own text-overflow ends nothing the ancestor cuts', classify(el({ box: [0, 0, 60, 10], ellipsis: true, clip: clipper([0, 0, 40, 20]) })) === 'clip')
+ok('cut: an axis the ancestor scrolls on is not cut', !cut(el({ box: [0, 0, 10, 60], clip: clipper([0, 0, 40, 20], { axes: [true, false] }) })))
+ok('cut: a pixel past the edge is rounding', !cut(el({ box: [0, 0, 41, 10], clip: clipper([0, 0, 40, 20]) })))
+ok('cut: a page that breaks a paragraph between lines cuts nothing', classify(el({ box: [0, 80, 40, 60], lines: [[0, 80, 40, 20], [0, 100, 40, 20], [0, 120, 40, 20]], clip: clipper([0, 0, 40, 100]) })) === null)
+ok('cut: a page edge through a line is a clip', classify(el({ box: [0, 80, 40, 60], lines: [[0, 90, 40, 20], [0, 110, 40, 20]], clip: clipper([0, 0, 40, 100]) })) === 'clip')
+ok('cut: no clipping ancestor, nothing cut', !cut(el({ box: [0, 0, 600, 10] })))
 
 ok('distance: siblings are one level from their parent', distance('body>0>1', 'body>0>2') === 1)
 ok('distance: the deeper path counts', distance('body>0>1>0>0', 'body>0>2') === 3)
