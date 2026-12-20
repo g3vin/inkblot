@@ -32,6 +32,9 @@ boundary.
 - Rust (stable) with `cargo`
 - `typeshare-cli` 1.13.4 for the generated types: `cargo install typeshare-cli --version 1.13.4 --locked`
 
+The macOS app runs on macOS 13.4 or later (`bundle.macOS.minimumSystemVersion` in
+`src-tauri/tauri.conf.json`): the ONNX Runtime library `ort` links is built for 13.4.
+
 ```bash
 npm install
 ```
