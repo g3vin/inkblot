@@ -11,7 +11,11 @@ export default async function startProject(t) {
   const name = dialog.getByRole('textbox', { name: 'Project name' })
 
   await t.step('open the app', () => t.open())
-  await t.step('see the project picker', () => t.expectVisible(t.role('list', 'Projects')))
+  // The list shows skeletons before the piles load, with nothing to tab to: wait for the piles.
+  await t.step('see the project picker', async () => {
+    await t.expectVisible(t.role('list', 'Projects'))
+    await t.expectVisible(newProject)
+  })
   if (t.keyboard) {
     await t.step('tab into the projects', () => t.press('Tab'))
     await t.step('move to the New project pile', async () => {
